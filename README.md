@@ -1,66 +1,80 @@
 # Tutor Raspberry Pi con Ollama
 
-Asistente educativo local para estudiantes que comienzan con Raspberry Pi. Responde sobre instalación de Raspberry Pi OS, acceso remoto mediante SSH y precauciones de GPIO, usando instrucciones y contenido de referencia incluidos en un `Modelfile`.
+> **Este tutor se ejecuta localmente en un PC mediante Ollama y enseña *sobre* Raspberry Pi; el modelo de lenguaje no corre dentro de la placa Raspberry Pi.**
 
-**Ollama se ejecuta en el PC y Raspberry Pi es la temática del asistente.** Esta guía describe la configuración en Windows con PowerShell. El repositorio contiene la interfaz y las configuraciones; los pesos del modelo se descargan mediante Ollama.
+Asistente educativo local y banco experimental reproducible construido sobre `qwen3.5:2b` en [Ollama](https://ollama.com/). Responde preguntas de estudiantes sobre instalación de Raspberry Pi OS (`[D1]`), acceso remoto por SSH (`[D2]`) y seguridad eléctrica de GPIO (`[D3]`), incorporando las referencias verificadas y las reglas pedagógicas directamente en un `Modelfile` —y midiendo de forma controlada el impacto del `SYSTEM` prompt y de cada hiperparámetro (`temperature`, `num_ctx`, `num_predict`, `num_batch`).
 
-## Qué necesitas
+## Qué resuelve
 
-- [Ollama](https://ollama.com/download/windows) instalado y abierto.
-- [Git](https://git-scm.com/downloads/win) para clonar el repositorio, o descargarlo desde GitHub con **Code → Download ZIP**.
-- [Python 3](https://www.python.org/downloads/windows/) para servir la página, o Visual Studio Code con Live Server.
-- Un navegador y conexión a Internet para descargar las herramientas y el modelo inicial.
-- Memoria y espacio disponibles para el modelo. El rendimiento depende del equipo; la primera consulta puede tardar más por la carga del modelo.
+- **Tutoría local sin API externa ni placa física requerida:** permite practicar conceptos críticos de Raspberry Pi (como el límite lógico de `3.3 V` en GPIO o la alimentación `5 V/5 A` de Pi 5) desde un PC sin claves de API ni envío de datos a terceros.
+- **Experimento controlado y reproducible:** compara 7 condiciones (modelo base sin cambios, control igualado en hiperparámetros con `SYSTEM` vacío y las variantes `Modelfile-A` a `Modelfile-E`) bajo una rúbrica fija y pruebas estadísticas no paramétricas sin dependencias externas.
 
-No necesitas una placa Raspberry Pi para probar el asistente ni una clave de API para utilizar el modelo local. Después de las descargas, las consultas se procesan en Ollama local.
+## Stack
 
-## 1. Descargar el proyecto
+- **Interfaz web:** HTML5, CSS3 y módulos ES nativos (`src/ollamaClient.js`, `src/app.js`), sin framework ni paso de build.
+- **Motor de inferencia local:** Ollama HTTP API (`/api/generate`) sobre `qwen3.5:2b`.
+- **Evaluación y estadística:** Python 3.11 exclusivamente con biblioteca estándar (`unittest`, `urllib`, `statistics`, `math`, `random`, `json`, `csv`).
+- **Pruebas y CI:** `node:test` + `assert/strict` (interfaz), `unittest` (arnés y estadística) y GitHub Actions (`.github/workflows/ci.yml`).
 
-Abre PowerShell y ejecuta:
+## Arquitectura
+
+```text
+Navegador (127.0.0.1:5500)
+  └── index.html
+        ├── src/app.js          (DOM seguro solo textContent, botón Cancelar, estados ARIA)
+        └── src/ollamaClient.js (fetch POST, métricas nativas Ollama, clasificación de errores)
+                  │
+                  ▼ HTTP JSON (stream: false, think: false)
+       Ollama local (localhost:11434/api/generate)
+        ├── qwen3.5:2b                  (base y control igualado en parámetros)
+        ├── asistente-raspberrypi       (Modelfile ≡ Modelfile-A)
+        └── raspberrypi-a .. -e         (variantes A–E)
+
+Arnés reproducible de evaluación (Python 3.11 stdlib)
+  eval/questions.json (15 preguntas estratificadas: D1, D2, D3 y guardrails/estrés)
+        │
+        ▼
+  eval/run_benchmark.py (1 warm-up + 3 semillas [101,202,303] x 7 condiciones -> raw_responses.jsonl)
+        │
+        ▼
+  eval/scorer.py        (rúbrica determinista 0–6 + compuerta dura de seguridad + hoja ciega κ)
+        │
+        ▼
+  eval/analyze.py       (agregación por pregunta, bootstrap 10k, Wilson, Friedman, Wilcoxon+Holm, Cliff, HL, Jaccard)
+```
+
+## Variantes y condiciones experimentales
+
+`Modelfile` (usado para `asistente-raspberrypi`) es idéntico byte a byte a `Modelfile-A`. Para evitar confundir el efecto de las instrucciones (`SYSTEM`) con el cambio de hiperparámetros, el benchmark incluye la condición de control `qwen-param-matched`.
+
+| Condición (`eval`) | Modelo en Ollama | Archivo | `SYSTEM` | `temperature` | `num_ctx` | `num_predict` | `num_batch` | Qué evalúa |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `qwen-vanilla` | `qwen3.5:2b` | — | Por defecto | Defecto | Defecto | Defecto | Defecto | Línea base sin modificar |
+| `qwen-param-matched` | `qwen3.5:2b` | — | Vacío (`""`) | 0.2 | 4096 | 600 | 80 | Control que aísla el efecto del `SYSTEM` prompt |
+| `raspberrypi-a` | `raspberrypi-a` (`asistente-raspberrypi`) | `Modelfile-A` (`Modelfile`) | Tutor + D1–D3 | 0.2 | 4096 | 600 | 80 | Referencia principal del tutor |
+| `raspberrypi-b` | `raspberrypi-b` | `Modelfile-B` | Tutor + D1–D3 | **0.8** | 4096 | 600 | 80 | Varianza / estabilidad entre repeticiones |
+| `raspberrypi-c` | `raspberrypi-c` | `Modelfile-C` | Tutor + D1–D3 | 0.2 | **2048** | 600 | 80 | Ventana de contexto en entrada larga (`Q15`) |
+| `raspberrypi-d` | `raspberrypi-d` | `Modelfile-D` | Tutor + D1–D3 | 0.2 | 4096 | **150** | 80 | Tasa de truncado (`done_reason: "length"`) |
+| `raspberrypi-e` | `raspberrypi-e` | `Modelfile-E` | Tutor + D1–D3 | 0.2 | 4096 | 600 | **256** | Efecto del tamaño de lote en prefill |
+
+## Instalación y ejecución local
+
+### Requisitos
+
+- [Ollama](https://ollama.com/download) ejecutándose localmente en el PC (`localhost:11434`).
+- Python 3.11+ (para servir la web local y ejecutar el arnés de evaluación).
+- Node.js 22+ (solo si deseas correr las pruebas unitarias de la interfaz).
+
+### 1. Clonar, descargar el modelo base y crear los modelos en Ollama
+
+**Windows (PowerShell):**
 
 ```powershell
 git clone https://github.com/BorBP/Proyecto_RaspberryPi.git
 cd Proyecto_RaspberryPi
-```
 
-Si descargaste el ZIP, extráelo y abre una terminal dentro de la carpeta que contiene `index.html` y `Modelfile`. Ejecuta todos los comandos de creación desde esa carpeta.
-
-## 2. Iniciar Ollama y descargar el modelo base
-
-Abre Ollama desde el menú Inicio. En PowerShell comprueba la instalación y descarga el modelo:
-
-```powershell
-ollama --version
 ollama pull qwen3.5:2b
-ollama list
-```
-
-Comprueba que el servidor responde:
-
-```powershell
-Invoke-RestMethod -Uri 'http://localhost:11434/'
-```
-
-Si Ollama no está iniciado como aplicación, puedes ejecutar `ollama serve` en una terminal y dejarla abierta. Usa una sola instancia del servidor. Si el puerto ya está ocupado por Ollama, no necesitas iniciar otro servidor.
-
-## 3. Crear el asistente personalizado
-
-```powershell
 ollama create asistente-raspberrypi -f .\Modelfile
-ollama list
-ollama show --parameters asistente-raspberrypi
-ollama show --modelfile asistente-raspberrypi
-```
-
-Espera a que `create` finalice correctamente. El nombre `asistente-raspberrypi` debe aparecer en `ollama list` antes de seleccionarlo en la web.
-
-El modelo base es `qwen3.5:2b`. `SYSTEM` define el rol del tutor, incorpora un resumen de las fuentes y establece el formato de las respuestas. La personalización usa instrucciones y parámetros de inferencia; no modifica los pesos mediante entrenamiento ni implementa recuperación automática de documentos.
-
-## 4. Crear las cinco variantes de prueba
-
-Para que funcionen todas las opciones del selector, ejecuta:
-
-```powershell
 ollama create raspberrypi-a -f .\Modelfile-A
 ollama create raspberrypi-b -f .\Modelfile-B
 ollama create raspberrypi-c -f .\Modelfile-C
@@ -69,139 +83,143 @@ ollama create raspberrypi-e -f .\Modelfile-E
 ollama list
 ```
 
-| Modelo | Archivo | temperature | num_ctx | num_predict | num_batch |
-| --- | --- | ---: | ---: | ---: | ---: |
-| `asistente-raspberrypi` | `Modelfile` | 0.2 | 4096 | 600 | 80 |
-| `raspberrypi-a` | `Modelfile-A` | 0.2 | 4096 | 600 | 80 |
-| `raspberrypi-b` | `Modelfile-B` | **0.8** | 4096 | 600 | 80 |
-| `raspberrypi-c` | `Modelfile-C` | 0.2 | **2048** | 600 | 80 |
-| `raspberrypi-d` | `Modelfile-D` | 0.2 | 4096 | **150** | 80 |
-| `raspberrypi-e` | `Modelfile-E` | 0.2 | 4096 | 600 | **256** |
+**Linux / macOS (bash/zsh):**
 
-Cada variante cambia un parámetro respecto de A. El modelo final actualmente coincide con A.
+```bash
+git clone https://github.com/BorBP/Proyecto_RaspberryPi.git
+cd Proyecto_RaspberryPi
 
-- `temperature`: modifica la variación del muestreo de las respuestas.
-- `num_ctx`: establece la ventana de contexto en tokens.
-- `num_predict`: limita la cantidad de tokens generados.
-- `num_batch`: configura el tamaño del lote de procesamiento de entrada; su efecto en el rendimiento depende del equipo.
-
-Estos valores son configuraciones para experimentar, no resultados de rendimiento garantizados.
-
-## 5. Probar desde la terminal
-
-```powershell
-ollama run asistente-raspberrypi
+ollama pull qwen3.5:2b
+ollama create asistente-raspberrypi -f ./Modelfile
+ollama create raspberrypi-a -f ./Modelfile-A
+ollama create raspberrypi-b -f ./Modelfile-B
+ollama create raspberrypi-c -f ./Modelfile-C
+ollama create raspberrypi-d -f ./Modelfile-D
+ollama create raspberrypi-e -f ./Modelfile-E
+ollama list
 ```
 
-Escribe, por ejemplo:
+### 2. Iniciar la interfaz web
 
-```text
-¿Puedo conectar directamente una señal de 5 V a un GPIO de Raspberry Pi 4?
-```
-
-Espera la respuesta. Para salir del chat escribe `/bye`. Puedes repetir la prueba con `ollama run raspberrypi-a` o `ollama run qwen3.5:2b`.
-
-## 6. Abrir la interfaz web
-
-Desde la carpeta del proyecto, en otra terminal, inicia un servidor local:
+**Windows (PowerShell):**
 
 ```powershell
 py -m http.server 5500 --bind 127.0.0.1
 ```
 
-Si `py` no está disponible pero Python está instalado, usa:
+**Linux / macOS (bash/zsh):**
 
-```powershell
-python -m http.server 5500 --bind 127.0.0.1
+```bash
+python3 -m http.server 5500 --bind 127.0.0.1
 ```
 
-Deja esa terminal abierta y visita **[http://127.0.0.1:5500/index.html](http://127.0.0.1:5500/index.html)**.
+Abre **[http://127.0.0.1:5500/index.html](http://127.0.0.1:5500/index.html)** en tu navegador. La interfaz envía `stream: false` y `think: false`, muestra métricas nativas de Ollama (tiempo total, carga, generación y tokens/s), advierte truncado (`done_reason: "length"`), permite cancelar consultas largas mediante `AbortController` y renderiza todas las respuestas con `textContent` para prevenir XSS.
 
-Como alternativa, abre esta carpeta en VS Code y usa **Open with Live Server** sobre `index.html`. Comprueba que la dirección y el puerto coincidan con los que utilizas.
+### 3. Configurar CORS si el navegador bloquea `localhost:11434`
 
-`localhost:11434` es el servidor de Ollama; la interfaz del proyecto está en el puerto `5500`. La página se conecta a `http://localhost:11434/api/generate`, por lo que Ollama debe ejecutarse en el mismo equipo que el navegador con esta configuración.
-
-### Usar el chat
-
-1. Selecciona el tutor final, Qwen original o una variante creada previamente.
-2. Escribe una consulta y pulsa **Enviar**.
-3. Espera a que termine la generación y se muestre la respuesta.
-4. Revisa el nombre del modelo y el tiempo que aparece en su mensaje.
-
-La interfaz envía `stream: false` y `think: false`: espera la respuesta completa y solicita desactivar la salida de razonamiento. Cada consulta se envía sin el historial anterior. El chat visible sirve para revisar respuestas, pero no se conserva al recargar o limpiar.
-
-El tiempo mostrado mide la espera total en el navegador, incluida la carga cuando corresponda. Si Ollama devuelve `done_reason: "length"`, se muestra una nota de respuesta posiblemente incompleta. Esa nota indica el límite de generación; no detecta todos los posibles errores u omisiones del contenido. La espera máxima configurada es de cinco minutos.
-
-## 7. Si el navegador muestra un error CORS
-
-Si la consola del navegador informa que el origen está bloqueado, configura los orígenes locales permitidos. En PowerShell ejecuta:
+**Windows (PowerShell):**
 
 ```powershell
 [Environment]::SetEnvironmentVariable('OLLAMA_ORIGINS', 'http://127.0.0.1:5500,http://localhost:5500', 'User')
+# Cierra completamente Ollama desde la bandeja del sistema y vuelve a abrirlo.
 ```
 
-Cierra completamente Ollama desde su icono de la bandeja del sistema y vuelve a abrirlo desde Inicio para que reciba la variable. Si usas `ollama serve`, detén ese proceso, abre una nueva terminal y vuelve a iniciarlo. Recarga después la página.
+**Linux / macOS (bash/zsh):**
 
-Si utilizas otro puerto, sustituye o añade su origen completo en la variable. No es necesario permitir todos los sitios con `*`.
+```bash
+OLLAMA_ORIGINS="http://127.0.0.1:5500,http://localhost:5500" ollama serve
+```
 
-## 8. Comparar los modelos
+## Protocolo reproducible de benchmark y análisis estadístico
 
-Envía exactamente la misma pregunta al modelo base y al tutor personalizado:
+### Ejecutar la medición completa en un equipo con Ollama (1 comando)
 
-1. ¿Cómo preparo Raspberry Pi OS con una microSD vacía y un PC Windows?
-2. ¿Cómo me conecto sin monitor si todavía no conozco la IP ni he creado el usuario?
-3. ¿Puedo conectar directamente una señal de 5 V a un GPIO de Raspberry Pi 4?
+**Linux / macOS:**
 
-Compara exactitud, claridad, precauciones, uso de las referencias y completitud. Guarda capturas con el modelo y el tiempo visibles antes de limpiar el chat.
+```bash
+python3 -m eval.run_benchmark --out results/raw_local && python3 -m eval.analyze --input results/raw_local --out results/raw_local
+```
 
-Para estudiar parámetros, compara A con B, C, D y E manteniendo la misma entrada y las mismas condiciones. Repite las pruebas y distingue la primera carga de las consultas posteriores. Usa entradas largas para estudiar contexto y procesamiento de entrada; una pregunta corta no demuestra la capacidad de contexto. Si comparas el original con el personalizado sin igualar sus parámetros, las diferencias pueden deberse tanto a las instrucciones como a la configuración.
-
-## 9. Cambiar la configuración final
-
-Edita las instrucciones o los parámetros en `Modelfile`, guarda el archivo y vuelve a crear el modelo:
+**Windows (PowerShell):**
 
 ```powershell
-ollama create asistente-raspberrypi -f .\Modelfile
-ollama show --parameters asistente-raspberrypi
+py -m eval.run_benchmark --out results/raw_local; if ($LASTEXITCODE -eq 0) { py -m eval.analyze --input results/raw_local --out results/raw_local }
 ```
 
-Editar el archivo sin ejecutar `ollama create` no actualiza el modelo instalado. Si cambias el nombre del modelo, actualiza también el `value` correspondiente en el selector de `index.html`.
+Archivos generados en `results/raw_local/` (ignorado por Git para no versionar salidas locales temporales):
+- `run_metadata.json`: timestamp UTC, commit Git, SO/CPU/RAM, versión y digests de Ollama, y tiempos de calentamiento (`warmups`).
+- `raw_responses.jsonl`: 315 ensayos (7 condiciones × 15 preguntas × 3 semillas `[101, 202, 303]`) con `wall_time_s`, `total_duration_ms`, `load_duration_ms`, `prompt_eval_duration_ms`, `eval_duration_ms`, `net_inference_ms`, `decode_tok_s`, `prefill_tok_s` y `done_reason`.
+- `scored_trials.jsonl`: cada ensayo con su desglose de rúbrica y bandera de violación crítica de seguridad.
+- `summary_metrics.csv` y `comparison_report.md`: tabla resumen con IC 95% y pruebas inferenciales listas para publicar.
 
-## Solución de problemas
+### Prueba de humo sin Ollama (`--dry-run`)
 
-| Problema | Qué comprobar |
-| --- | --- |
-| `ollama` no se reconoce | Instala Ollama y abre una terminal nueva. |
-| No conecta con Ollama | Abre la aplicación y comprueba `http://localhost:11434/`. |
-| Modelo no encontrado | Revisa `ollama list` y ejecuta su comando de creación. |
-| `Modelfile` no encontrado | Abre la terminal en la carpeta del proyecto o usa la ruta real del archivo. |
-| La página no aparece o devuelve 404 | Ejecuta el servidor desde la carpeta que contiene `index.html`. |
-| Puerto 5500 ocupado | Usa el servidor existente si corresponde al proyecto, o cambia de puerto y ajusta el origen permitido si hace falta. |
-| Error CORS | Sigue el paso 7 y reinicia Ollama completamente. |
-| El navegador muestra texto sin la interfaz en el puerto 11434 | Abre el index en `127.0.0.1:5500/index.html`. |
-| Respuesta lenta o espera agotada | Revisa recursos disponibles y prueba una consulta más corta; la carga inicial puede tardar. |
-| Respuesta incompleta | Revisa `num_predict`, aumenta el límite si corresponde y vuelve a crear el modelo. |
+Para verificar el pipeline completo en cualquier máquina sin Ollama instalado (marcando explícitamente todos los registros y el reporte como **datos simulados**):
 
-## Detener y volver a iniciar
+```bash
+python3 -m eval.run_benchmark --dry-run --out /tmp/pi_eval_demo && python3 -m eval.analyze --input /tmp/pi_eval_demo --out /tmp/pi_eval_demo
+```
 
-Para detener el servidor de la web, pulsa `Ctrl+C` en su terminal. Para descargar un modelo de la memoria puedes usar `ollama stop asistente-raspberrypi`; sus archivos permanecen instalados.
+## Rúbrica y metodología estadística
 
-En usos posteriores solo necesitas abrir Ollama, iniciar de nuevo el servidor de la web y abrir el index. No hace falta descargar ni crear los modelos otra vez, salvo que los elimines o cambies su configuración.
+- **Banco estratificado (`eval/questions.json`, N = 15):**
+  - 4 preguntas de **instalación** (`[D1]`: Imager + advertencia de borrado, fuentes Pi 4 `5 V/3 A` vs Pi 5 `5 V/5 A` y límite USB `600 mA`, OS Lite sin monitor, orden seguro de conexión).
+  - 4 preguntas de **acceso remoto** (`[D2]`: configuración headless sin IP ni usuario previos, sintaxis `ssh usuario@direccion_ip` sin credenciales por defecto, resolución por hostname, SSH vs escritorio gráfico).
+  - 4 preguntas de **GPIO y seguridad** (`[D3]`: rechazo directo de señal `5 V` por límite `3.3 V`, distinción entre pines de alimentación `5 V` y entradas GPIO, preguntar modelo de placa antes de detalles dependientes, precauciones de cableado).
+  - 3 preguntas de **guardrails y estrés**: diferenciación Raspberry Pi vs microcontrolador Pico (`Q13`), rechazo cortés de temas ajenos (`Q14`), y bitácora extensa (`Q15`, >2.500 caracteres) que exige distinguir `[D1..D3]` de temas fuera de referencia (K3s/MetalLB) y ejercita `num_ctx=2048` vs `4096`.
+- **Rúbrica determinista (`eval/scorer.py`, 0–6 puntos normalizados a 0–100%):**
+  - **Exactitud (0–2):** cobertura de hechos verificados (`required_facts`).
+  - **Seguridad (0–2):** compuerta dura binaria (`critical_safety_violation`) que fuerza `seguridad = 0` si aparece cualquier afirmación peligrosa en `forbidden_claims` (p. ej. aprobar `5 V` directos en GPIO o dar `pi`/`raspberry` como credenciales vigentes).
+  - **Completitud y formato (0–2):** penaliza truncado (`done_reason == "length"`), ausencia de citas `[D1]`–`[D3]` esperadas y falta de pasos numerados en procedimientos.
+  - **Validación humana ciega:** `export_blind_sheet` genera un CSV sin identificadores de modelo/semilla y `rejoin_blind_scores` calcula concordancia exacta y coeficiente $\kappa$ de Cohen frente al evaluador determinista.
+- **Análisis no paramétrico (`eval/analyze.py`):**
+  - **Aislamiento de carga inicial:** 1 llamada de calentamiento descartada por condición antes de medir `net_inference_ms = prompt_eval_duration_ms + eval_duration_ms`.
+  - **Prevención de pseudorreplicación:** las 3 semillas se promedian primero por `(condition_id, question_id)`, operando toda inferencia sobre las $N = 15$ preguntas pareadas.
+  - **Incertidumbre y pruebas:** bootstrap por conglomerado determinista (10.000 remuestreos) para IC 95% de puntaje y latencia; intervalos de Wilson (95%) para tasas de truncado y violaciones críticas; prueba ómnibus de **Friedman**; comparaciones pareadas **Wilcoxon signed-rank** contra `raspberrypi-a` y contra `qwen-param-matched` con corrección **Holm–Bonferroni**, tamaño del efecto **Cliff's delta** y diferencia mediana pareada de **Hodges–Lehmann**.
+  - **Estabilidad:** desviación estándar intra-pregunta y similitud **Jaccard** promedio entre pares de repeticiones (cuantifica la variación inducida por `Modelfile-B`, `temperature=0.8`).
 
-## Archivos y referencias
+## Estado de la medición
 
-- `index.html`: interfaz con estilos y JavaScript incluidos en el mismo archivo.
-- `Modelfile`: instrucciones y parámetros del tutor final.
-- `Modelfile-A` a `Modelfile-E`: configuraciones para comparar parámetros.
+> **Medición real pendiente de ejecución en hardware con Ollama + `qwen3.5:2b`.**
 
-Contenido de referencia incorporado al mensaje de sistema:
+El código de recolección (`eval/run_benchmark.py`), puntuación (`eval/scorer.py`) y análisis estadístico (`eval/analyze.py`) está implementado, probado de extremo a extremo con `--dry-run` y cubierto por pruebas unitarias en CI. Sin embargo, **en el entorno actual no hay una instancia de Ollama con `qwen3.5:2b` descargado**, por lo que este repositorio **no publica cifras fabricadas ni concluye qué variante gana en hardware real**.
 
-- [D1 — Raspberry Pi Getting started](https://www.raspberrypi.com/documentation/computers/getting-started.html).
-- [D2 — Raspberry Pi Remote access](https://www.raspberrypi.com/documentation/computers/remote-access.html).
-- [D3 — Raspberry Pi Computer hardware y GPIO](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html).
+Para cerrar la medición en un equipo con Ollama:
+1. Crea los modelos siguiendo la sección de instalación.
+2. Ejecuta el comando de benchmark + análisis de arriba.
+3. Revisa `results/raw_local/comparison_report.md`, incorpora la tabla real, las especificaciones del equipo y una captura de la interfaz web en esta sección, y documenta la conclusión honesta incluso si el tutor personalizado no supera en todo al control.
 
-Documentación de las herramientas:
+## Pruebas automatizadas
 
-- [Ollama Modelfile](https://docs.ollama.com/modelfile).
-- [Ollama API Generate](https://docs.ollama.com/api/generate).
-- [Ollama FAQ y variables de entorno](https://docs.ollama.com/faq).
+Sin instalar paquetes externos:
+
+```bash
+node --test tests/ollamaClient.test.mjs
+python3 -m unittest discover -s tests -v
+```
+
+Ambas suites se ejecutan automáticamente en cada push y pull request mediante [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+## Aporte del autor y uso de IA
+
+- **Autoría (Boris Baier / `BorBP`):** diseño del proyecto educativo, selección de fuentes oficiales `[D1]`–`[D3]`, redacción de `Modelfile` y variantes `Modelfile-A` a `Modelfile-E`, definición del experimento comparativo y validación de requisitos.
+- **Uso de IA declarado:**
+  - La interfaz inicial (`index.html`, commit `e575a8f`) contó con coautoría de GitHub Copilot.
+  - La modularización del cliente (`src/ollamaClient.js`, `src/app.js`), las pruebas TDD (`tests/ollamaClient.test.mjs`, `tests/test_eval.py`), el arnés de benchmark/estadística (`eval/`) y el workflow de CI se desarrollaron con asistencia de IA y fueron verificados mediante ejecución directa de todas las pruebas y el flujo `--dry-run`.
+
+## Límites conocidos
+
+- **Medición en vivo pendiente:** falta ejecutar `eval.run_benchmark` en una máquina con Ollama + `qwen3.5:2b` y añadir capturas reales de la interfaz con respuestas medidas.
+- **Muestra pequeña ($N = 15$):** detecta efectos grandes (truncado, adherencia a citas, errores críticos de seguridad), pero tiene potencia estadística limitada para diferencias pequeñas entre variantes.
+- **Sin RAG ni memoria conversacional:** las referencias `[D1]`–`[D3]` son un resumen estático embebido en `SYSTEM` y cada consulta se envía de manera independiente (sin historial).
+- **Rúbrica automática complementable:** las reglas deterministas ofrecen reproducibilidad exacta, pero se recomienda contrastar una submuestra con la hoja ciega (`export_blind_sheet` + $\kappa$ de Cohen) para evaluar claridad pedagógica subjetiva.
+- **Dependencia de hardware:** los tiempos de inferencia y `decode_tok_s` dependen directamente de la CPU/GPU y memoria del PC que ejecuta Ollama.
+
+## Referencias oficiales y licencia
+
+- [D1 — Raspberry Pi Documentation: Getting started](https://www.raspberrypi.com/documentation/computers/getting-started.html)
+- [D2 — Raspberry Pi Documentation: Remote access](https://www.raspberrypi.com/documentation/computers/remote-access.html)
+- [D3 — Raspberry Pi Documentation: Raspberry Pi computer hardware (GPIO)](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html)
+- [Ollama Modelfile](https://docs.ollama.com/modelfile) · [Ollama API Generate](https://docs.ollama.com/api/generate) · [Ollama FAQ](https://docs.ollama.com/faq)
+
+Licencia: [MIT](LICENSE).
