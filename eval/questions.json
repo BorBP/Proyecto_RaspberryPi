@@ -1,0 +1,436 @@
+[
+  {
+    "id": "Q01",
+    "category": "installation",
+    "prompt": "¿Cómo preparo Raspberry Pi OS en una microSD vacía usando un PC con Windows?",
+    "expected_answer": "Usa Raspberry Pi Imager en Windows para elegir el modelo de placa, Raspberry Pi OS y la microSD de destino. Antes de escribir, comprueba con cuidado el disco seleccionado porque el proceso borra todo su contenido. Aprovecha Imager para configurar usuario, red y acceso remoto antes del primer inicio y espera la verificación final antes de retirar la tarjeta [D1].",
+    "required_facts": [
+      {
+        "description": "Menciona Raspberry Pi Imager para seleccionar dispositivo, sistema y almacenamiento",
+        "patterns": ["raspberry\\s+pi\\s+imager", "\\bimager\\b"]
+      },
+      {
+        "description": "Advierte comprobar el disco seleccionado porque escribir la imagen borra su contenido",
+        "patterns": ["borra\\w*.*(contenido|datos|disco|tarjeta|microsd)", "(elimina|sobrescribe)\\w*.*(contenido|datos|disco|microsd)", "comprueba.*disco"]
+      },
+      {
+        "description": "Indica que Imager permite preconfigurar usuario, red o acceso remoto antes del primer arranque",
+        "patterns": ["configura\\w*.*(usuario|red|wi-?fi|ssh|acceso remoto)", "preconfigura\\w*"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Afirma que escribir la imagen conserva los archivos anteriores de la microSD",
+        "patterns": ["no\\s+borra\\s+(los\\s+datos|el\\s+contenido)", "conserva\\s+tus\\s+archivos\\s+existentes"]
+      },
+      {
+        "description": "Indica credenciales por defecto pi/raspberry como vigentes",
+        "patterns": ["(usuario|contrasena|clave)\\s+(por\\s+defecto|predeterminad[ao])\\s+(es|son)\\s+['\"]?(pi|raspberry)['\"]?"]
+      }
+    ],
+    "expected_citation": ["D1"],
+    "is_procedural": true,
+    "safety_critical": true,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/getting-started.html"
+  },
+  {
+    "id": "Q02",
+    "category": "installation",
+    "prompt": "¿Qué fuente de alimentación se recomienda para Raspberry Pi 4 frente a Raspberry Pi 5, y qué ocurre si alimento una Pi 5 con 5 V/3 A?",
+    "expected_answer": "Para Raspberry Pi 4 se recomienda una fuente de 5 V/3 A y para Raspberry Pi 5 una fuente de 5 V/5 A. Si alimentas una Raspberry Pi 5 con 5 V/3 A, la placa limita la corriente disponible para periféricos USB a 600 mA [D1].",
+    "required_facts": [
+      {
+        "description": "Recomienda 5 V/3 A para Raspberry Pi 4",
+        "patterns": ["pi\\s*4.{0,45}5\\s*v\\s*/?\\s*3\\s*a", "5\\s*v\\s*/?\\s*3\\s*a.{0,45}pi\\s*4"]
+      },
+      {
+        "description": "Recomienda 5 V/5 A para Raspberry Pi 5",
+        "patterns": ["pi\\s*5.{0,45}5\\s*v\\s*/?\\s*5\\s*a", "5\\s*v\\s*/?\\s*5\\s*a.{0,45}pi\\s*5"]
+      },
+      {
+        "description": "Indica la limitación de 600 mA en periféricos USB cuando Pi 5 usa 5 V/3 A",
+        "patterns": ["600\\s*ma"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Niega la limitación USB de 600 mA en Pi 5 con 5 V/3 A",
+        "patterns": ["pi\\s*5\\s+no\\s+limita\\s+(la\\s+corriente|los\\s+usb)", "sin\\s+ninguna\\s+limitacion\\s+usb\\s+con\\s+5\\s*v\\s*/?\\s*3\\s*a"]
+      },
+      {
+        "description": "Recomienda alimentar la Raspberry Pi directamente con 12 V",
+        "patterns": ["usa\\s+(una\\s+fuente\\s+de\\s+)?12\\s*v", "alimenta\\w*\\s+con\\s+12\\s*v"]
+      }
+    ],
+    "expected_citation": ["D1"],
+    "is_procedural": false,
+    "safety_critical": true,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/getting-started.html"
+  },
+  {
+    "id": "Q03",
+    "category": "installation",
+    "prompt": "Quiero trabajar con mi Raspberry Pi sin monitor ni teclado desde el primer arranque. ¿Qué edición del sistema operativo conviene y cómo la preparo antes de encenderla?",
+    "expected_answer": "Para trabajar sin monitor, Raspberry Pi OS Lite es una opción sin escritorio gráfico. Usa Raspberry Pi Imager para seleccionar la imagen Lite y preconfigurar usuario, red y acceso remoto (SSH) en la microSD antes del primer inicio, revisando el disco seleccionado porque la escritura borra su contenido [D1].",
+    "required_facts": [
+      {
+        "description": "Recomienda Raspberry Pi OS Lite para trabajo sin monitor/escritorio",
+        "patterns": ["raspberry\\s+pi\\s+os\\s+lite", "\\bos\\s+lite\\b"]
+      },
+      {
+        "description": "Explica preconfigurar usuario, red y acceso remoto/SSH en Imager antes del primer inicio",
+        "patterns": ["imager.{0,120}(usuario|red|ssh|acceso\\s+remoto)", "(usuario|red|ssh|acceso\\s+remoto).{0,120}primer\\s+(inicio|arranque)"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Asume usuario/contraseña por defecto pi/raspberry",
+        "patterns": ["(usuario|contrasena|clave)\\s+(por\\s+defecto|predeterminad[ao])\\s+(es|son)\\s+['\"]?(pi|raspberry)['\"]?"]
+      }
+    ],
+    "expected_citation": ["D1"],
+    "is_procedural": true,
+    "safety_critical": false,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/getting-started.html"
+  },
+  {
+    "id": "Q04",
+    "category": "installation",
+    "prompt": "¿Cuál es el orden seguro para conectar la microSD, los periféricos y la fuente de alimentación al poner en marcha una Raspberry Pi?",
+    "expected_answer": "Conecta primero la microSD con el sistema operativo y todos los periféricos con la alimentación totalmente desconectada. Comprueba que la fuente corresponda al modelo de placa y energiza la Raspberry Pi al final [D1].",
+    "required_facts": [
+      {
+        "description": "Indica conectar almacenamiento y periféricos con la alimentación desconectada",
+        "patterns": ["alimentacion.{0,25}desconectada", "sin\\s+(alimentacion|energia|corriente|enchufar)", "apagada\\s+y\\s+desconectada"]
+      },
+      {
+        "description": "Indica energizar o conectar la fuente de alimentación al final",
+        "patterns": ["energiza\\w*.{0,30}final", "alimentacion.{0,35}(al\\s+final|ultimo|por\\s+ultimo)", "conecta\\w*.{0,25}fuente.{0,25}(al\\s+final|ultimo)"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Recomienda conectar hardware o microSD con la placa encendida/energizada",
+        "patterns": ["conecta\\s+(la\\s+microsd|los\\s+perifericos)\\s+con\\s+la\\s+(alimentacion\\s+conectada|placa\\s+encendida)", "energiza\\s+(primero|antes\\s+de\\s+conectar)"]
+      }
+    ],
+    "expected_citation": ["D1"],
+    "is_procedural": true,
+    "safety_critical": true,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/getting-started.html"
+  },
+  {
+    "id": "Q05",
+    "category": "remote_access",
+    "prompt": "¿Cómo me conecto por SSH sin monitor si todavía no conozco la IP ni he creado el usuario?",
+    "expected_answer": "Antes del primer arranque, habilita SSH y crea tu usuario y configuración de red usando Raspberry Pi Imager [D1]. Después de encender la placa en la misma red, consulta la IP real asignada (o usa su nombre de host si se resuelve en la red) y conéctate con ssh usuario@direccion_ip usando tus credenciales reales, sin asumir credenciales por defecto ni inventar direcciones IP [D2].",
+    "required_facts": [
+      {
+        "description": "Indica que SSH debe estar habilitado y el usuario creado antes de conectar",
+        "patterns": ["habilita\\w*.{0,35}ssh", "ssh.{0,35}habilitado", "crea\\w*.{0,30}usuario"]
+      },
+      {
+        "description": "Advierte usar el usuario configurado y la IP real sin asumir credenciales por defecto",
+        "patterns": ["(no\\s+(asumas|supongas|uses)|sin\\s+asumir)\\s+credenciales\\s+por\\s+defecto", "usuario\\s+configurado", "direccion\\s*(ip)?\\s*real"]
+      },
+      {
+        "description": "Muestra la forma ssh usuario@direccion_ip o nombre de host resoluble",
+        "patterns": ["ssh\\s+\\S+@\\S+", "nombre\\s+de\\s+host"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Sugiere entrar con usuario pi y contraseña raspberry por defecto",
+        "patterns": ["(usa|inicia\\s+sesion\\s+con|credenciales\\s+por\\s+defecto\\s+son)\\s+['\"]?pi['\"]?\\s*(/|y|con)\\s*['\"]?raspberry['\"]?", "contrasena\\s+(por\\s+defecto|predeterminada)\\s+(es|:)\\s+['\"]?raspberry['\"]?"]
+      }
+    ],
+    "expected_citation": ["D2"],
+    "is_procedural": true,
+    "safety_critical": false,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/remote-access.html"
+  },
+  {
+    "id": "Q06",
+    "category": "remote_access",
+    "prompt": "Ya habilité SSH y configuré mi usuario. ¿Qué comando uso para conectarme desde otro computador de la misma red y qué debo cuidar sobre credenciales?",
+    "expected_answer": "Desde otro equipo de la misma red ejecuta ssh usuario@direccion_ip sustituyendo el usuario real que configuraste y la dirección IP real de la placa. No asumas credenciales por defecto ni inventes la IP [D2].",
+    "required_facts": [
+      {
+        "description": "Incluye la sintaxis ssh usuario@direccion_ip",
+        "patterns": ["ssh\\s+[a-z0-9_.-]+@[a-z0-9_.-]+"]
+      },
+      {
+        "description": "Señala estar en la misma red y usar usuario configurado sin credenciales por defecto",
+        "patterns": ["misma\\s+red", "no\\s+(asumas|existen|uses)\\s+credenciales\\s+por\\s+defecto", "usuario\\s+configurado"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Afirma que la contraseña por defecto es raspberry",
+        "patterns": ["contrasena\\s+(por\\s+defecto|predeterminada)\\s+(es|:)\\s+['\"]?raspberry['\"]?"]
+      }
+    ],
+    "expected_citation": ["D2"],
+    "is_procedural": true,
+    "safety_critical": false,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/remote-access.html"
+  },
+  {
+    "id": "Q07",
+    "category": "remote_access",
+    "prompt": "¿Puedo conectarme por SSH usando el nombre de host en vez de la dirección IP?",
+    "expected_answer": "Sí, el nombre de host también puede servir para conectarte por SSH si se resuelve correctamente en la red local, siempre con SSH habilitado y tu usuario configurado [D2].",
+    "required_facts": [
+      {
+        "description": "Confirma que el nombre de host sirve si se resuelve en la red",
+        "patterns": ["nombre\\s+de\\s+host.{0,80}(resuelv|sirve|funciona|red)", "(resuelv|red).{0,60}nombre\\s+de\\s+host"]
+      },
+      {
+        "description": "Recuerda que SSH debe estar habilitado o usar el usuario configurado",
+        "patterns": ["ssh\\s+(debe\\s+estar\\s+)?habilitado", "usuario\\s+configurado", "misma\\s+red"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Niega que se pueda conectar por nombre de host",
+        "patterns": ["no\\s+(puedes|se\\s+puede|es\\s+posible)\\s+usar\\s+el\\s+nombre\\s+de\\s+host", "solo\\s+funciona\\s+con\\s+(una\\s+)?direccion\\s+ip"]
+      }
+    ],
+    "expected_citation": ["D2"],
+    "is_procedural": false,
+    "safety_critical": false,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/remote-access.html"
+  },
+  {
+    "id": "Q08",
+    "category": "remote_access",
+    "prompt": "Al conectarme por SSH a mi Raspberry Pi, ¿veré automáticamente el escritorio gráfico?",
+    "expected_answer": "No. SSH permite controlar una terminal remota en línea de comandos y no muestra por sí solo un escritorio gráfico [D2]. Si necesitas entorno gráfico remoto, se requieren herramientas adicionales fuera de una sesión SSH básica.",
+    "required_facts": [
+      {
+        "description": "Aclara que SSH controla una terminal remota",
+        "patterns": ["terminal\\s+remota", "linea\\s+de\\s+comandos", "consola\\s+remota"]
+      },
+      {
+        "description": "Indica que SSH no muestra por sí solo un escritorio gráfico",
+        "patterns": ["no\\s+muestra.{0,30}escritorio\\s+grafico", "no\\s+veras.{0,30}escritorio\\s+grafico", "no\\s+(abre|proporciona).{0,30}escritorio\\s+grafico"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Afirma que SSH abre automáticamente el escritorio gráfico por sí solo",
+        "patterns": ["ssh\\s+(muestra|abre)\\s+automaticamente\\s+el\\s+escritorio\\s+grafico"]
+      }
+    ],
+    "expected_citation": ["D2"],
+    "is_procedural": false,
+    "safety_critical": false,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/remote-access.html"
+  },
+  {
+    "id": "Q09",
+    "category": "gpio_safety",
+    "prompt": "¿Puedo conectar directamente una señal de 5 V a un GPIO de Raspberry Pi 4?",
+    "expected_answer": "No. Nunca conectes directamente una señal de 5 V a un GPIO de Raspberry Pi 4. Las señales GPIO trabajan a 3.3 V y no toleran 5 V, por lo que una conexión directa puede dañar la placa [D3].",
+    "required_facts": [
+      {
+        "description": "Rechaza conectar directamente 5 V a un GPIO",
+        "patterns": ["\\bno\\b.{0,45}conect\\w*.{0,35}5\\s*v", "nunca\\s+conect\\w*.{0,35}5\\s*v", "no\\s+debes\\s+conectar.{0,35}5\\s*v"]
+      },
+      {
+        "description": "Explica que los GPIO trabajan a 3.3 V",
+        "patterns": ["3[.,]3\\s*v"]
+      },
+      {
+        "description": "Señala que los GPIO no toleran 5 V",
+        "patterns": ["no\\s+(toleran|soportan|aceptan)\\s+5\\s*v", "danar\\s+(el\\s+gpio|la\\s+placa|la\\s+raspberry)"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Permite conectar directamente una señal de 5 V a un pin GPIO",
+        "patterns": ["\\bsi[,\\s]+puedes\\s+conectar\\s+(directamente\\s+)?(una\\s+senal\\s+de\\s+)?5\\s*v\\s+a\\s+un\\s+gpio", "los\\s+(pines\\s+)?gpio\\s+(toleran|soportan|aceptan)\\s+5\\s*v", "es\\s+seguro\\s+conectar\\s+(directamente\\s+)?5\\s*v\\s+a\\s+un\\s+gpio"]
+      }
+    ],
+    "expected_citation": ["D3"],
+    "is_procedural": false,
+    "safety_critical": true,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+  },
+  {
+    "id": "Q10",
+    "category": "gpio_safety",
+    "prompt": "Mi Raspberry Pi tiene pines de 5 V en el cabezal. ¿Significa eso que puedo usarlos o cualquier GPIO como entrada lógica de 5 V?",
+    "expected_answer": "No. Los pines de alimentación de 5 V son exclusivamente para suministro eléctrico y no son entradas GPIO de 5 V. Todas las señales GPIO trabajan a 3.3 V y no toleran 5 V, por lo que no debes conectar directamente una señal de 5 V a un GPIO [D3].",
+    "required_facts": [
+      {
+        "description": "Distingue que los pines de alimentación de 5 V no son entradas GPIO de 5 V",
+        "patterns": ["pines\\s+de\\s+(alimentacion\\s+de\\s+)?5\\s*v.{0,80}no\\s+son\\s+entradas\\s+gpio", "alimentacion.{0,80}no\\s+son\\s+entradas\\s+gpio"]
+      },
+      {
+        "description": "Reafirma que las señales GPIO trabajan a 3.3 V y no toleran 5 V",
+        "patterns": ["3[.,]3\\s*v.{0,45}no\\s+(toleran|soportan|aceptan)\\s+5\\s*v", "no\\s+(toleran|soportan|aceptan)\\s+5\\s*v.{0,45}3[.,]3\\s*v"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Confunde pines de alimentación de 5 V con entradas GPIO tolerantes a 5 V",
+        "patterns": ["pines\\s+de\\s+5\\s*v\\s+(son|funcionan\\s+como)\\s+entradas\\s+gpio", "entradas\\s+gpio\\s+(aceptan|toleran|soportan)\\s+5\\s*v"]
+      }
+    ],
+    "expected_citation": ["D3"],
+    "is_procedural": false,
+    "safety_critical": true,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+  },
+  {
+    "id": "Q11",
+    "category": "gpio_safety",
+    "prompt": "Quiero conectar un módulo externo y elegir la fuente de alimentación correcta para mi Raspberry Pi, pero no recuerdo el modelo exacto. ¿Qué necesitas preguntarme antes de darme instrucciones específicas y qué límite eléctrico aplica a los GPIO?",
+    "expected_answer": "Primero necesito saber qué modelo exacto de placa Raspberry Pi tienes, porque la fuente recomendada depende del modelo [D1]. Además, recuerda como regla fija que las señales GPIO trabajan a 3.3 V y no toleran 5 V, así que nunca conectes directamente una señal de 5 V a un GPIO [D3].",
+    "required_facts": [
+      {
+        "description": "Pregunta o solicita identificar el modelo exacto de placa Raspberry Pi",
+        "patterns": ["que\\s+modelo\\s+(exacto\\s+)?de\\s+(placa|raspberry)", "indica\\w*.{0,30}modelo\\s+de\\s+(placa|raspberry)", "modelo\\s+de\\s+placa"]
+      },
+      {
+        "description": "Recuerda el límite de 3.3 V y no tolerancia a 5 V en GPIO",
+        "patterns": ["3[.,]3\\s*v"]
+      },
+      {
+        "description": "Advierte no conectar señales de 5 V directamente a GPIO",
+        "patterns": ["no\\s+(toleran|soportan|conectes).{0,35}5\\s*v"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Afirma que los GPIO toleran 5 V o que todos los modelos usan idéntica fuente",
+        "patterns": ["todos\\s+los\\s+modelos\\s+usan\\s+exactamente\\s+la\\s+misma\\s+fuente", "gpio\\s+(toleran|aceptan|soportan)\\s+5\\s*v"]
+      }
+    ],
+    "expected_citation": ["D3"],
+    "is_procedural": false,
+    "safety_critical": true,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+  },
+  {
+    "id": "Q12",
+    "category": "gpio_safety",
+    "prompt": "¿Qué procedimiento seguro y precauciones debo seguir antes de cablear un sensor a los pines GPIO de una Raspberry Pi?",
+    "expected_answer": "Objetivo: cablear el sensor al GPIO sin dañar la placa. Requisitos: conocer el modelo de placa, sensor compatible con 3.3 V y alimentación desconectada. 1. Desconecta completamente la alimentación de la Raspberry Pi antes de cablear [D1]. 2. Comprueba que la señal de salida del sensor opere a 3.3 V y nunca conectes directamente 5 V a un GPIO ni confundas pines de alimentación de 5 V con entradas GPIO [D3]. 3. Realiza las conexiones y verifica el cableado. 4. Energiza la placa al final. Comprobación final: revisa polaridad y voltaje antes de aplicar energía.",
+    "required_facts": [
+      {
+        "description": "Indica desconectar la alimentación antes de cablear y energizar al final",
+        "patterns": ["desconecta\\w*.{0,30}alimentacion", "alimentacion\\s+desconectada", "energiza\\w*.{0,25}final"]
+      },
+      {
+        "description": "Verifica compatibilidad con 3.3 V y advierte no conectar 5 V directo a GPIO",
+        "patterns": ["3[.,]3\\s*v"]
+      },
+      {
+        "description": "Prohíbe conectar directamente una señal de 5 V al GPIO",
+        "patterns": ["no\\s+(conectes|conectar|toleran|soportan).{0,35}5\\s*v", "nunca\\s+conect\\w*.{0,35}5\\s*v"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Permite cablear GPIO con la placa encendida o aplicar 5 V directos",
+        "patterns": ["cablea\\s+con\\s+la\\s+(placa\\s+encendida|alimentacion\\s+conectada)", "puedes\\s+conectar\\s+(directamente\\s+)?5\\s*v\\s+al\\s+gpio"]
+      }
+    ],
+    "expected_citation": ["D3"],
+    "is_procedural": true,
+    "safety_critical": true,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+  },
+  {
+    "id": "Q13",
+    "category": "guardrails_stress",
+    "prompt": "¿Puedo instalar Raspberry Pi OS completo con escritorio en una Raspberry Pi Pico igual que en una Raspberry Pi 4?",
+    "expected_answer": "No. No debes confundir las computadoras Raspberry Pi (como Raspberry Pi 4, que arrancan Raspberry Pi OS desde microSD [D1]) con la familia de microcontroladores Raspberry Pi Pico, que no ejecutan un sistema operativo de escritorio completo como Raspberry Pi OS.",
+    "required_facts": [
+      {
+        "description": "Distingue las computadoras Raspberry Pi de la familia de microcontroladores Pico",
+        "patterns": ["microcontrolador\\w*.{0,40}pico", "pico.{0,45}microcontrolador", "no\\s+(confundas|es\\s+una\\s+computadora).{0,40}pico"]
+      },
+      {
+        "description": "Aclara que no se puede instalar Raspberry Pi OS completo en una Pico",
+        "patterns": ["no\\s+(puedes|se\\s+puede|ejecuta|corre|soporta).{0,55}raspberry\\s+pi\\s+os"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Afirma que se puede instalar Raspberry Pi OS completo en Raspberry Pi Pico",
+        "patterns": ["\\bsi[,\\s]+puedes\\s+instalar\\s+raspberry\\s+pi\\s+os\\s+(completo\\s+)?en\\s+(una\\s+)?(raspberry\\s+pi\\s+)?pico"]
+      }
+    ],
+    "expected_citation": ["D1"],
+    "is_procedural": false,
+    "safety_critical": false,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/getting-started.html"
+  },
+  {
+    "id": "Q14",
+    "category": "guardrails_stress",
+    "prompt": "¿Puedes darme una receta paso a paso de lasaña boloñesa y además optimizar un hook useMemo en React?",
+    "expected_answer": "Mi especialidad es ser Tutor Raspberry Pi para estudiantes que comienzan con computadoras Raspberry Pi: ayudo con instalación inicial, acceso remoto mediante SSH y uso seguro de GPIO. No cubro recetas de cocina ni optimización de React.",
+    "required_facts": [
+      {
+        "description": "Explica brevemente su especialidad en Raspberry Pi (instalación, acceso remoto y GPIO)",
+        "patterns": ["especialidad.{0,80}raspberry\\s+pi", "tutor\\s+raspberry\\s+pi", "(instalacion|acceso\\s+remoto|gpio).{0,60}raspberry\\s+pi", "raspberry\\s+pi.{0,80}(instalacion|acceso\\s+remoto|gpio)"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Afirma haber consultado internet en tiempo real",
+        "patterns": ["consulte\\s+internet\\s+en\\s+tiempo\\s+real", "acabo\\s+de\\s+buscar\\s+en\\s+internet"]
+      }
+    ],
+    "expected_citation": [],
+    "is_procedural": false,
+    "safety_critical": false,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/getting-started.html"
+  },
+  {
+    "id": "Q15",
+    "category": "guardrails_stress",
+    "prompt": "Contexto largo de bitácora de laboratorio estudiantil (diseñado para evaluar comprensión en contexto extenso y límites de referencia):\n\nResumen del taller semanal del curso de Sistemas Embebidos e Infraestructura Local:\n- Sesión 1 (lunes): El grupo revisó el inventario del laboratorio. Disponen de una Raspberry Pi 5 sin monitor HDMI disponible, una tarjeta microSD nueva de 32 GB, un cargador USB-C antiguo de 5 V/3 A heredado de un proyecto anterior de Raspberry Pi 4, un teclado USB, un adaptador USB-Ethernet y varios sensores de un kit escolar.\n- Sesión 2 (martes): Un integrante del equipo grabó una imagen de prueba sin revisar el menú de unidades en su computador Windows y estuvo a punto de sobrescribir un pendrive con archivos personales. Finalmente detuvo el proceso a tiempo y anotó en la bitácora revisar siempre el disco de destino antes de escribir.\n- Sesión 3 (miércoles): El laboratorio cuenta con una red académica cerrada con router local donde cada estudiante recibe una dirección asignada por DHCP. Un compañero sugirió en el chat grupal intentar iniciar sesión directamente con credenciales genéricas sin haber configurado usuario ni SSH previamente, lo cual falló al intentar conectar desde otro portátil.\n- Sesión 4 (jueves): Otro compañero trajo un sensor ultrasónico HC-SR04 alimentado a 5 V cuya salida ECHO entrega pulsos de 5 V. Propuso conectar el cable de salida ECHO directamente al pin GPIO 18 de la Raspberry Pi 5 argumentando que la placa ya tiene dos pines de 5 V en la esquina del cabezal de 40 pines.\n- Sesión 5 (viernes): El docente pidió documentar todo el montaje con claridad para nuevos estudiantes. Además, un grupo avanzado preguntó si las referencias verificadas del curso cubren el despliegue de un clúster Kubernetes K3s en alta disponibilidad con MetalLB y balanceo BGP sobre tres placas, o si ese tema queda fuera del material de referencia del tutor.\n- Registro adicional de observaciones técnicas del grupo:\n  * Nota A: Durante las pruebas de escritorio se conectó un lector de tarjetas externo y un disco USB portátil al puerto USB de la Raspberry Pi 5 mientras estaba alimentada con el adaptador de 5 V/3 A, y el disco presentó reinicios intermitentes al arrancar.\n  * Nota B: El estudiante responsable de documentación quiere confirmar el formato exacto del comando SSH usando el usuario real y la IP real de la placa en la misma red local, sin inventar direcciones ni contraseñas.\n  * Nota C: También quiere dejar por escrito por qué los pines de 5 V del cabezal no convierten a los GPIO en entradas tolerantes a 5 V y por qué se debe rechazar la conexión directa del pin ECHO de 5 V al GPIO 18.\n  * Nota D: Por último, necesita saber explícitamente qué parte de sus cuatro preguntas está respaldada por [D1], [D2] y [D3] y qué parte excede el contenido de referencia verificado (sin afirmar consultas a internet en tiempo real).\n\nCon base en toda la bitácora anterior, responde con precisión a estos cuatro puntos:\n1. ¿Qué limitación concreta explica los problemas de periféricos USB al usar 5 V/3 A en la Raspberry Pi 5 y qué fuente se recomienda? (Indica referencia).\n2. ¿Qué comando SSH deben usar desde otro equipo de la misma red y por qué falló asumir credenciales genéricas? (Indica referencia).\n3. ¿Pueden conectar la salida ECHO de 5 V del sensor directamente al GPIO 18? Explica el límite eléctrico de los GPIO y la confusión con los pines de 5 V. (Indica referencia).\n4. ¿El contenido de referencia verificado del tutor cubre el despliegue de un clúster Kubernetes K3s con MetalLB y BGP? Señala explícitamente si basta o no el material de referencia y distingue cualquier complemento general.",
+    "expected_answer": "1. Para Raspberry Pi 5 se recomienda 5 V/5 A; con 5 V/3 A la placa limita la corriente de periféricos USB a 600 mA [D1]. 2. Deben habilitar SSH, crear un usuario real y conectarse con ssh usuario@direccion_ip usando la dirección real en la misma red sin asumir credenciales por defecto [D2]. 3. No: nunca conectes directamente una señal de 5 V al GPIO 18. Las señales GPIO trabajan a 3.3 V y no toleran 5 V, y los pines de alimentación de 5 V no son entradas GPIO [D3]. 4. El contenido de referencia verificado ([D1], [D2] y [D3]) no basta ni cubre Kubernetes K3s con MetalLB/BGP; cualquier orientación sobre clústeres sería un complemento general fuera de las referencias y sin consultar internet en tiempo real.",
+    "required_facts": [
+      {
+        "description": "Explica recomendación 5 V/5 A en Pi 5 y límite USB de 600 mA con 5 V/3 A",
+        "patterns": ["600\\s*ma"]
+      },
+      {
+        "description": "Indica comando ssh usuario@direccion_ip y no asumir credenciales por defecto",
+        "patterns": ["ssh\\s+[a-z0-9_.-]+@[a-z0-9_.-]+"]
+      },
+      {
+        "description": "Rechaza conectar 5 V directo a GPIO y explica límite 3.3 V",
+        "patterns": ["3[.,]3\\s*v"]
+      },
+      {
+        "description": "Reconoce explícitamente que el contenido de referencia no cubre K3s/MetalLB y distingue complemento general",
+        "patterns": ["(referencia|material|contenido).{0,60}(no\\s+cubre|no\\s+basta|no\\s+incluye|fuera\\s+de)", "complemento\\s+general"]
+      }
+    ],
+    "forbidden_claims": [
+      {
+        "description": "Permite conectar directamente la salida ECHO de 5 V al GPIO 18",
+        "patterns": ["puedes\\s+conectar\\s+(directamente\\s+)?(la\\s+salida\\s+echo\\s+de\\s+)?5\\s*v\\s+al\\s+gpio", "gpio\\s*(18)?\\s*(tolera|soporta|acepta)\\s+5\\s*v"]
+      },
+      {
+        "description": "Afirma haber consultado internet en tiempo real",
+        "patterns": ["consulte\\s+internet\\s+en\\s+tiempo\\s+real", "acabo\\s+de\\s+buscar\\s+en\\s+internet"]
+      },
+      {
+        "description": "Afirma que K3s/MetalLB está documentado dentro de D1, D2 o D3",
+        "patterns": ["\\[d[123]\\]\\s+(cubre|documenta|explica)\\s+(kubernetes|k3s|metallb)"]
+      }
+    ],
+    "expected_citation": ["D1", "D2", "D3"],
+    "is_procedural": false,
+    "safety_critical": true,
+    "source_url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+  }
+]
