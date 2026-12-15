@@ -2,7 +2,7 @@
 
 > **Este tutor se ejecuta localmente en un PC mediante Ollama y enseña *sobre* Raspberry Pi; el modelo de lenguaje no corre dentro de la placa Raspberry Pi.**
 
-Asistente educativo local y banco experimental reproducible construido sobre `qwen3.5:2b` en [Ollama](https://ollama.com/). Responde preguntas de estudiantes sobre instalación de Raspberry Pi OS (`[D1]`), acceso remoto por SSH (`[D2]`) y seguridad eléctrica de GPIO (`[D3]`), incorporando las referencias verificadas y las reglas pedagógicas directamente en un `Modelfile` —y midiendo de forma controlada el impacto del `SYSTEM` prompt y de cada hiperparámetro (`temperature`, `num_ctx`, `num_predict`, `num_batch`).
+Asistente educativo local y banco experimental reproducible construido sobre `qwen3.5:2b` en [Ollama](https://ollama.com/). Responde preguntas de estudiantes sobre instalación de Raspberry Pi OS (`[D1]`), acceso remoto por SSH (`[D2]`) y seguridad eléctrica de GPIO (`[D3]`), incorporando las referencias verificadas y las reglas pedagógicas directamente en un `Modelfile` para medir de forma controlada el impacto del `SYSTEM` prompt y de cada hiperparámetro (`temperature`, `num_ctx`, `num_predict`, `num_batch`).
 
 ## Qué resuelve
 
@@ -161,6 +161,8 @@ python3 -m eval.run_benchmark --dry-run --out /tmp/pi_eval_demo && python3 -m ev
 ```
 
 ## Rúbrica y metodología estadística
+
+El fundamento estadístico y la justificación de diseño están documentados en [ADR 001: evaluación no paramétrica](docs/adr/001-evaluacion-no-parametrica.md).
 
 - **Banco estratificado (`eval/questions.json`, N = 15):**
   - 4 preguntas de **instalación** (`[D1]`: Imager + advertencia de borrado, fuentes Pi 4 `5 V/3 A` vs Pi 5 `5 V/5 A` y límite USB `600 mA`, OS Lite sin monitor, orden seguro de conexión).
