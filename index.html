@@ -24,8 +24,8 @@
       color: #172033;
     }
     h1 { margin-bottom: 8px; text-wrap: balance; }
-    .description, .note { color: #526077; line-height: 1.5; }
-    label { display: block; font-weight: bold; margin: 20px 0 8px; }
+    .description, .note { color: #526077; line-height: 1.5; overflow-wrap: anywhere; }
+    label { display: block; font-weight: bold; margin: 20px 0 8px; overflow-wrap: anywhere; }
     .sr-only {
       position: absolute;
       width: 1px;
@@ -47,7 +47,7 @@
       color: #172033;
       background: #ffffff;
     }
-    select { width: 100%; border: 1px solid #b7c1d0; }
+    select { width: 100%; max-width: 100%; border: 1px solid #b7c1d0; }
     #chat {
       background: #ffffff;
       height: 420px;
@@ -98,6 +98,7 @@
       margin: 8px 0;
       color: #526077;
       font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
     }
     .note { font-size: 14px; }
     :focus-visible { outline: 2px solid #1766c2; outline-offset: 2px; }
@@ -106,8 +107,10 @@
         margin: 10px auto;
         padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
       }
-      #chat { height: 360px; }
+      #chat { height: min(360px, 52dvh); }
       .input-group { flex-wrap: wrap; }
+      .input-group button { flex: 1 1 auto; min-height: 44px; }
+      #clearButton { width: 100%; min-height: 44px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
