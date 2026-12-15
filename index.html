@@ -2,62 +2,151 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f4f9">
+  <meta name="color-scheme" content="light">
   <title>Tutor Raspberry Pi</title>
   <style>
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
     * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 20px; background: #f4f4f9; color: #172033; }
-    h1 { margin-bottom: 8px; }
+    html {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      background: #f4f4f9;
+      color: #172033;
+    }
+    h1 { margin-bottom: 8px; text-wrap: balance; }
     .description, .note { color: #526077; line-height: 1.5; }
     label { display: block; font-weight: bold; margin: 20px 0 8px; }
-    select, input, button { font: inherit; border-radius: 6px; padding: 12px; }
-    select { width: 100%; border: 1px solid #b7c1d0; background: white; }
-    #chat { background: white; height: 420px; border: 1px solid #ccd3df; padding: 16px; overflow-y: auto; margin: 18px 0 12px; border-radius: 8px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    select, input, textarea, button {
+      font: inherit;
+      border-radius: 6px;
+      padding: 12px;
+    }
+    select, input, textarea {
+      font-size: 16px;
+      color: #172033;
+      background: #ffffff;
+    }
+    select { width: 100%; border: 1px solid #b7c1d0; }
+    #chat {
+      background: #ffffff;
+      height: 420px;
+      border: 1px solid #ccd3df;
+      padding: 16px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      margin: 18px 0 12px;
+      border-radius: 8px;
+    }
     .message { margin-bottom: 14px; padding: 12px; border-radius: 6px; overflow-wrap: anywhere; }
     .user { background: #e3f2fd; }
     .bot { background: #edf7e9; }
     .error { background: #fff0f0; color: #a21818; }
     .message strong { display: block; margin-bottom: 6px; }
-    .response-time { display: block; margin-bottom: 8px; font-size: 13px; color: #3f5268; }
+    .response-time {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #3f5268;
+      font-variant-numeric: tabular-nums;
+    }
     .response-note { display: block; margin-top: 8px; font-size: 13px; line-height: 1.5; color: #805000; }
     .message p { margin: 0; white-space: pre-wrap; line-height: 1.5; }
     .input-group { display: flex; gap: 10px; }
     input { flex: 1; min-width: 0; border: 1px solid #b7c1d0; }
-    button { border: 0; background: #1766c2; color: white; cursor: pointer; }
+    button {
+      border: 0;
+      background: #1766c2;
+      color: #ffffff;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
     button:disabled { opacity: .55; cursor: wait; }
-    #cancelButton { background: #b91c1c; color: white; }
+    #cancelButton { background: #b91c1c; color: #ffffff; }
     #clearButton { background: #e1e7ef; color: #172033; margin-top: 10px; }
-    #status { min-height: 24px; margin: 8px 0; color: #526077; }
+    @media (hover: hover) and (pointer: fine) {
+      button:hover:not(:disabled) { background: #1354a3; }
+      #cancelButton:hover:not(:disabled) { background: #991b1b; }
+      #clearButton:hover:not(:disabled) { background: #cbd5e1; }
+    }
+    #status {
+      min-height: 24px;
+      margin: 8px 0;
+      color: #526077;
+      font-variant-numeric: tabular-nums;
+    }
     .note { font-size: 14px; }
-    :focus-visible { outline: 3px solid #e9a400; outline-offset: 3px; }
-    @media (max-width: 480px) { body { margin: 10px auto; padding: 12px; } #chat { height: 360px; } .input-group { flex-wrap: wrap; } }
+    :focus-visible { outline: 2px solid #1766c2; outline-offset: 2px; }
+    @media (max-width: 480px) {
+      body {
+        margin: 10px auto;
+        padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      }
+      #chat { height: 360px; }
+      .input-group { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+      button:active:not(:disabled) { transform: none !important; }
+    }
   </style>
 </head>
 <body>
-  <h1>Tutor Raspberry Pi</h1>
-  <p class="description">Asistente local ejecutado en tu PC mediante Ollama. Responde sobre instalación, acceso remoto y uso seguro de GPIO en Raspberry Pi.</p>
+  <main>
+    <h1>Tutor Raspberry Pi</h1>
+    <p class="description">Asistente local ejecutado en tu PC mediante Ollama. Responde sobre instalación, acceso remoto y uso seguro de GPIO en Raspberry Pi.</p>
 
-  <label for="modelSelect">Modelo</label>
-  <select id="modelSelect">
-    <option value="asistente-raspberrypi">Tutor Raspberry Pi final</option>
-    <option value="qwen3.5:2b">Qwen original (qwen3.5:2b)</option>
-    <option value="raspberrypi-a">Variante A — Referencia: 0.2 / 4096 / 600 / 80</option>
-    <option value="raspberrypi-b">Variante B — Temperatura 0.8</option>
-    <option value="raspberrypi-c">Variante C — Contexto 2048</option>
-    <option value="raspberrypi-d">Variante D — Salida máxima 150</option>
-    <option value="raspberrypi-e">Variante E — Lote 256</option>
-  </select>
+    <label for="modelSelect">Modelo</label>
+    <select id="modelSelect">
+      <option value="asistente-raspberrypi">Tutor Raspberry Pi final</option>
+      <option value="qwen3.5:2b">Qwen original (qwen3.5:2b)</option>
+      <option value="raspberrypi-a">Variante A — Referencia: 0.2 / 4096 / 600 / 80</option>
+      <option value="raspberrypi-b">Variante B — Temperatura 0.8</option>
+      <option value="raspberrypi-c">Variante C — Contexto 2048</option>
+      <option value="raspberrypi-d">Variante D — Salida máxima 150</option>
+      <option value="raspberrypi-e">Variante E — Lote 256</option>
+    </select>
 
-  <div id="chat" role="log" aria-label="Preguntas y respuestas" aria-live="polite" aria-busy="false"></div>
-  <p id="status" role="status" aria-live="polite">Listo para consultar.</p>
+    <div id="chat" role="log" aria-label="Preguntas y respuestas" aria-live="polite" aria-busy="false"></div>
+    <p id="status" role="status" aria-live="polite">Listo para consultar.</p>
 
-  <form id="chatForm" class="input-group">
-    <input id="userInput" type="text" placeholder="Escribe tu pregunta..." aria-label="Pregunta" autocomplete="off" required>
-    <button id="sendButton" type="submit">Enviar</button>
-    <button id="cancelButton" type="button" hidden disabled>Cancelar</button>
-  </form>
-  <button id="clearButton" type="button">Limpiar chat</button>
-  <p class="note">Cada pregunta se envía de forma independiente, sin historial previo. Las métricas muestran el tiempo total y los tiempos reportados por Ollama (carga, generación y tokens/s). Mantén Ollama abierto en este equipo.</p>
+    <form id="chatForm" class="input-group">
+      <label for="userInput" class="sr-only">Pregunta</label>
+      <input id="userInput" type="text" placeholder="Escribe tu pregunta…" aria-label="Pregunta" enterkeyhint="send" autocomplete="off" required>
+      <button id="sendButton" type="submit">Enviar</button>
+      <button id="cancelButton" type="button" hidden disabled>Cancelar</button>
+    </form>
+    <button id="clearButton" type="button">Limpiar chat</button>
+    <p class="note">Cada pregunta se envía de forma independiente, sin historial previo. Las métricas muestran el tiempo total y los tiempos reportados por Ollama (carga, generación y tokens/s). Mantén Ollama abierto en este equipo.</p>
+  </main>
 
   <script type="module" src="./src/app.js"></script>
 </body>

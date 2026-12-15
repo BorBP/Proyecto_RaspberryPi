@@ -72,7 +72,7 @@ export function initApp(
     modelSelect.disabled = value;
     sendButton.disabled = value;
     clearButton.disabled = value;
-    sendButton.textContent = value ? 'Esperando...' : 'Enviar';
+    sendButton.textContent = value ? 'Esperando…' : 'Enviar';
     if (cancelButton) {
       cancelButton.hidden = !value;
       cancelButton.disabled = !value;
@@ -80,12 +80,24 @@ export function initApp(
     chat.setAttribute('aria-busy', String(value));
   }
 
-  if (cancelButton) {
-    cancelButton.addEventListener('click', () => {
-      if (activeController) {
+  function cancelActiveRequest() {
+    if (activeController) {
+      if (cancelButton) {
         cancelButton.disabled = true;
-        status.textContent = 'Cancelando consulta en curso...';
-        activeController.abort();
+      }
+      status.textContent = 'Cancelando consulta en curso…';
+      activeController.abort();
+    }
+  }
+
+  if (cancelButton) {
+    cancelButton.addEventListener('click', cancelActiveRequest);
+  }
+
+  if (typeof doc.addEventListener === 'function') {
+    doc.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && busy && activeController) {
+        cancelActiveRequest();
       }
     });
   }
