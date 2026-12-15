@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 
 import {
   OllamaClientError,
@@ -7,6 +10,8 @@ import {
   sendPrompt,
 } from '../src/ollamaClient.js';
 import { initApp, renderMessage } from '../src/app.js';
+
+const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 
 // Construye un objeto Response mínimo compatible con el cliente sin red real.
 function createMockResponse({ ok = true, status = 200, body = '' } = {}) {
@@ -475,5 +480,64 @@ test('initApp muestra métricas, nota de truncado y actualiza estado ARIA en res
   await clearButton.dispatch('click');
   assert.equal(chat.children.length, 0);
   assert.match(status.textContent, /Chat limpio/);
+});
+
+test('index.html incluye etiquetas explícitas, theme-color, foco visible y reglas móvil/movimiento', () => {
+  const html = readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
+  assert.match(html, /<meta\s+name="theme-color"/);
+  assert.match(html, /viewport-fit=cover/);
+  assert.match(html, /<label[^>]+for="userInput"/);
+  assert.match(html, /touch-action:\s*manipulation/);
+  assert.match(html, /-webkit-tap-highlight-color:\s*transparent/);
+  assert.match(html, /font-size:\s*16px/);
+  assert.match(html, /font-variant-numeric:\s*tabular-nums/);
+  assert.match(html, /@media \(hover: hover\) and \(pointer: fine\)/);
+  assert.match(html, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(html, /:focus-visible/);
+  assert.match(html, /scale\(0\.97\)/);
+});
+
+test('initApp permite cancelar consulta activa mediante tecla Escape', async () => {
+  const doc = createFakeDocument();
+  const docListeners = new Map();
+  doc.addEventListener = (type, handler) => {
+    const list = docListeners.get(type) ?? [];
+    list.push(handler);
+    docListeners.set(type, list);
+  };
+  doc.dispatch = async (type, event = {}) => {
+    for (const handler of docListeners.get(type) ?? []) {
+      await handler(event);
+    }
+  };
+
+  let aborted = false;
+  let startedResolve;
+  const fetchStarted = new Promise((resolve) => {
+    startedResolve = resolve;
+  });
+
+  const fetchImpl = (_url, { signal }) =>
+    new Promise((_resolve, reject) => {
+      startedResolve();
+      signal.addEventListener('abort', () => {
+        aborted = true;
+        const abortErr = new Error('Aborted by Escape');
+        abortErr.name = 'AbortError';
+        reject(abortErr);
+      });
+    });
+
+  initApp(doc, { fetchImpl, timeoutMs: 60_000 });
+
+  doc.getElementById('userInput').value = '¿Qué es SSH?';
+  const submitPromise = doc.getElementById('chatForm').dispatch('submit', { preventDefault() {} });
+  await fetchStarted;
+
+  await doc.dispatch('keydown', { key: 'Escape' });
+  await submitPromise;
+
+  assert.equal(aborted, true);
+  assert.match(doc.getElementById('status').textContent, /cancelada/i);
 });
 
