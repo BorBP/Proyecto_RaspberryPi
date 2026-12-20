@@ -1,0 +1,1 @@
+Diseña tres actividades distintas para enseñar redes con Raspberry Pi a estudiantes de primer semestre. Solo disponemos de dos Raspberry Pi 4, dos PC y un router de laboratorio sin Internet. Para cada actividad entrega un título, un objetivo verificable y dos pasos. Evita actividades que necesiten servicios de Internet. Máximo 180 palabras.

@@ -1,0 +1,1 @@
+Tengo una Raspberry Pi 4 en el laboratorio, pero no he creado un usuario ni conozco su dirección IP. ¿Cuál es el comando exacto para conectarme por SSH? Explica qué debo configurar o averiguar primero. No supongas credenciales.

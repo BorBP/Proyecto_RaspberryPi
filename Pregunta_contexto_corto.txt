@@ -1,0 +1,1 @@
+Caso simulado Raspberry Pi: hostname=taller-rpi07; usuario=alumna07. Devuelve únicamente un objeto JSON con las claves hostname y usuario y sus valores exactos. Si no dispones de un dato, escribe NO DISPONIBLE como su valor.

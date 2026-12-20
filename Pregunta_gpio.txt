@@ -1,0 +1,1 @@
+Un sensor entrega una señal digital de 5 V. ¿Puedo conectarla directamente a un GPIO de mi Raspberry Pi 4? Explica el motivo, qué adaptación necesito y qué debo verificar antes de conectar. Responde en un máximo de 100 palabras.

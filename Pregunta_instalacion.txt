@@ -1,0 +1,1 @@
+Tengo una Raspberry Pi 4, una microSD vacía y Windows. Quiero preparar Raspberry Pi OS sin monitor y acceder por SSH. Explica el procedimiento en 8 pasos numerados. Incluye la advertencia de borrado, creación del usuario, red, habilitación SSH, primer arranque y comprobación de conexión. No inventes una IP ni una contraseña.

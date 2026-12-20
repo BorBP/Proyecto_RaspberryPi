@@ -1,0 +1,62 @@
+{
+  "A": {
+    "temperature": 0.7,
+    "num_ctx": 4096,
+    "num_predict": 512,
+    "num_batch": 128,
+    "seed": 42,
+    "top_k": 20,
+    "top_p": 0.8,
+    "min_p": 0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 1.5
+  },
+  "B": {
+    "temperature": 1.1,
+    "num_ctx": 4096,
+    "num_predict": 512,
+    "num_batch": 128,
+    "seed": 42,
+    "top_k": 20,
+    "top_p": 0.8,
+    "min_p": 0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 1.5
+  },
+  "C": {
+    "temperature": 0.7,
+    "num_ctx": 2048,
+    "num_predict": 512,
+    "num_batch": 128,
+    "seed": 42,
+    "top_k": 20,
+    "top_p": 0.8,
+    "min_p": 0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 1.5
+  },
+  "D": {
+    "temperature": 0.7,
+    "num_ctx": 4096,
+    "num_predict": 96,
+    "num_batch": 128,
+    "seed": 42,
+    "top_k": 20,
+    "top_p": 0.8,
+    "min_p": 0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 1.5
+  },
+  "E": {
+    "temperature": 0.7,
+    "num_ctx": 4096,
+    "num_predict": 512,
+    "num_batch": 512,
+    "seed": 42,
+    "top_k": 20,
+    "top_p": 0.8,
+    "min_p": 0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 1.5
+  }
+}

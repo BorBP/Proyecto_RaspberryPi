@@ -1,0 +1,92 @@
+{
+  "asistente-raspberrypi": {
+    "details": {
+      "parent_model": "qwen3.5:9b",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.0B",
+      "quantization_level": "Q4_K_M",
+      "runner": "llamacpp"
+    },
+    "parameters": "top_k                          20\nnum_ctx                        4096\npresence_penalty               1.5\ntemperature                    0.7\ntop_p                          0.8\nmin_p                          0\nnum_batch                      128\nnum_predict                    512\nrepeat_penalty                 1\nseed                           42",
+    "system_sha256": "081c04358a0d4467cc9dafd3169efd0d97576d766d8b78fd0a64cb7dd5649e40"
+  },
+  "raspberrypi-a": {
+    "details": {
+      "parent_model": "qwen3.5:9b",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.0B",
+      "quantization_level": "Q4_K_M",
+      "runner": "llamacpp"
+    },
+    "parameters": "min_p                          0\nnum_ctx                        4096\npresence_penalty               1.5\nrepeat_penalty                 1\nseed                           42\ntemperature                    0.7\ntop_p                          0.8\nnum_batch                      128\nnum_predict                    512\ntop_k                          20",
+    "system_sha256": "081c04358a0d4467cc9dafd3169efd0d97576d766d8b78fd0a64cb7dd5649e40"
+  },
+  "raspberrypi-b": {
+    "details": {
+      "parent_model": "qwen3.5:9b",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.0B",
+      "quantization_level": "Q4_K_M",
+      "runner": "llamacpp"
+    },
+    "parameters": "min_p                          0\nnum_batch                      128\nnum_ctx                        4096\nseed                           42\ntop_k                          20\ntop_p                          0.8\nnum_predict                    512\npresence_penalty               1.5\nrepeat_penalty                 1\ntemperature                    1.1",
+    "system_sha256": "081c04358a0d4467cc9dafd3169efd0d97576d766d8b78fd0a64cb7dd5649e40"
+  },
+  "raspberrypi-c": {
+    "details": {
+      "parent_model": "qwen3.5:9b",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.0B",
+      "quantization_level": "Q4_K_M",
+      "runner": "llamacpp"
+    },
+    "parameters": "min_p                          0\nnum_batch                      128\nnum_predict                    512\npresence_penalty               1.5\nrepeat_penalty                 1\ntemperature                    0.7\ntop_k                          20\nnum_ctx                        2048\nseed                           42\ntop_p                          0.8",
+    "system_sha256": "081c04358a0d4467cc9dafd3169efd0d97576d766d8b78fd0a64cb7dd5649e40"
+  },
+  "raspberrypi-d": {
+    "details": {
+      "parent_model": "qwen3.5:9b",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.0B",
+      "quantization_level": "Q4_K_M",
+      "runner": "llamacpp"
+    },
+    "parameters": "num_ctx                        4096\nseed                           42\ntop_p                          0.8\nmin_p                          0\nnum_batch                      128\nnum_predict                    96\npresence_penalty               1.5\nrepeat_penalty                 1\ntemperature                    0.7\ntop_k                          20",
+    "system_sha256": "081c04358a0d4467cc9dafd3169efd0d97576d766d8b78fd0a64cb7dd5649e40"
+  },
+  "raspberrypi-e": {
+    "details": {
+      "parent_model": "qwen3.5:9b",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.0B",
+      "quantization_level": "Q4_K_M",
+      "runner": "llamacpp"
+    },
+    "parameters": "num_predict                    512\npresence_penalty               1.5\nrepeat_penalty                 1\nseed                           42\ntemperature                    0.7\ntop_k                          20\ntop_p                          0.8\nmin_p                          0\nnum_batch                      512\nnum_ctx                        4096",
+    "system_sha256": "081c04358a0d4467cc9dafd3169efd0d97576d766d8b78fd0a64cb7dd5649e40"
+  }
+}

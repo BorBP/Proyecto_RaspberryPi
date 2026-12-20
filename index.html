@@ -6,69 +6,121 @@
   <title>Tutor Raspberry Pi</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 20px; background: #f4f4f9; color: #172033; }
+    body { font-family: Arial, sans-serif; max-width: 860px; margin: 30px auto; padding: 20px; background: #f4f4f9; color: #172033; }
     h1 { margin-bottom: 8px; }
     .description, .note { color: #526077; line-height: 1.5; }
     label { display: block; font-weight: bold; margin: 20px 0 8px; }
-    select, input, button { font: inherit; border-radius: 6px; padding: 12px; }
+    select, textarea, button { font: inherit; border-radius: 6px; padding: 12px; }
     select { width: 100%; border: 1px solid #b7c1d0; background: white; }
-    #chat { background: white; height: 420px; border: 1px solid #ccd3df; padding: 16px; overflow-y: auto; margin: 18px 0 12px; border-radius: 8px; }
+    #chat { background: white; height: 460px; border: 1px solid #ccd3df; padding: 16px; overflow-y: auto; margin: 18px 0 12px; border-radius: 8px; }
     .message { margin-bottom: 14px; padding: 12px; border-radius: 6px; overflow-wrap: anywhere; }
     .user { background: #e3f2fd; }
     .bot { background: #edf7e9; }
     .error { background: #fff0f0; color: #a21818; }
     .message strong { display: block; margin-bottom: 6px; }
-    .response-time { display: block; margin-bottom: 8px; font-size: 13px; color: #3f5268; }
+    .response-time, .response-metrics { display: block; margin-bottom: 8px; font-size: 13px; line-height: 1.5; color: #3f5268; }
     .response-note { display: block; margin-top: 8px; font-size: 13px; line-height: 1.5; color: #805000; }
     .message p { margin: 0; white-space: pre-wrap; line-height: 1.5; }
-    .input-group { display: flex; gap: 10px; }
-    input { flex: 1; min-width: 0; border: 1px solid #b7c1d0; }
+    .input-group { display: flex; gap: 10px; align-items: stretch; }
+    textarea { flex: 1; min-width: 0; min-height: 110px; resize: vertical; border: 1px solid #b7c1d0; }
     button { border: 0; background: #1766c2; color: white; cursor: pointer; }
-    button:disabled { opacity: .55; cursor: wait; }
-    #clearButton { background: #e1e7ef; color: #172033; margin-top: 10px; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    #clearButton { background: #e1e7ef; color: #172033; }
     #status { min-height: 24px; margin: 8px 0; color: #526077; }
     .note { font-size: 14px; }
     :focus-visible { outline: 3px solid #e9a400; outline-offset: 3px; }
-    @media (max-width: 480px) { body { margin: 10px auto; padding: 12px; } #chat { height: 360px; } }
+    @media (max-width: 480px) { body { margin: 10px auto; padding: 12px; } #chat { height: 360px; } .input-group { flex-direction: column; } }
   </style>
 </head>
 <body>
   <h1>Tutor Raspberry Pi</h1>
   <p class="description">Instalación, acceso remoto y GPIO. Compara el tutor especializado con Qwen original.</p>
+  <p class="note">Configuración actual: Qwen3.5 9B; mayor tiempo de respuesta en este equipo.</p>
 
   <label for="modelSelect">Modelo</label>
   <select id="modelSelect">
     <option value="asistente-raspberrypi">Tutor Raspberry Pi final</option>
-    <option value="qwen3.5:2b">Qwen original (qwen3.5:2b)</option>
-    <option value="raspberrypi-a">Variante A — Referencia: 0.2 / 4096 / 600 / 80</option>
-    <option value="raspberrypi-b">Variante B — Temperatura 0.8</option>
+    <option value="qwen3.5:9b">Qwen base 9B — parámetros de A</option>
+    <option value="raspberrypi-a">Variante A — Referencia: 0.7 / 4096 / 512 / 128</option>
+    <option value="raspberrypi-b">Variante B — Temperatura 1.1</option>
     <option value="raspberrypi-c">Variante C — Contexto 2048</option>
-    <option value="raspberrypi-d">Variante D — Salida máxima 150</option>
-    <option value="raspberrypi-e">Variante E — Lote 256</option>
+    <option value="raspberrypi-d">Variante D — Salida máxima 96</option>
+    <option value="raspberrypi-e">Variante E — Lote 512</option>
   </select>
+  <p class="note">La comparación con Qwen base usa los parámetros de A para aislar la personalización. Las variantes conservan sus parámetros instalados; la semilla de prueba se aplica a todas las consultas.</p>
+
+  <label for="testSelect">Pregunta preparada para la comparación</label>
+  <select id="testSelect">
+    <option value="instalacion">Instalación y SSH</option>
+    <option value="ssh">SSH con datos faltantes</option>
+    <option value="gpio">Señal de 5 V y GPIO</option>
+    <option value="creatividad">Actividades de redes</option>
+    <option value="contexto">Contexto largo del laboratorio</option>
+    <option value="contexto_corto">Contexto corto del laboratorio</option>
+  </select>
+  <div class="actions"><button id="loadTestButton" type="button">Cargar pregunta</button></div>
+  <p class="note">Las preguntas preparadas de contexto usan un formato JSON controlado, idéntico para ambos modelos. El formato restringe la estructura, sin proporcionar los valores de la respuesta.</p>
+  <label for="testSeed">Semilla de prueba</label>
+  <input id="testSeed" type="number" value="42" min="0" max="2147483647" step="1" aria-describedby="seedNote">
+  <p id="seedNote" class="note">Usa la misma semilla para cada par comparado. Para explorar variación en A/B, repite los pares con 42, 43 y 44.</p>
+  <label><input id="coldMeasurement" type="checkbox"> Medición sin caché entre consultas</label>
+  <p class="note">Esta opción solicita descargar el modelo de la memoria al terminar cada consulta (keep_alive: 0). Para comparar A/E, actívala también en una consulta previa y espera a que finalice antes de medir: así ambas mediciones comienzan sin la caché anterior. El tiempo total sigue incluyendo la carga; compara por separado el procesamiento de entrada.</p>
 
   <div id="chat" role="log" aria-label="Preguntas y respuestas" aria-live="polite"></div>
   <p id="status" role="status">Listo para consultar.</p>
 
   <form id="chatForm" class="input-group">
-    <input id="userInput" type="text" placeholder="Escribe tu pregunta..." aria-label="Pregunta" autocomplete="off" required>
+    <textarea id="userInput" placeholder="Escribe o pega tu consulta completa..." aria-label="Pregunta" required></textarea>
     <button id="sendButton" type="submit">Enviar</button>
   </form>
-  <button id="clearButton" type="button">Limpiar chat</button>
-  <p class="note">Cada pregunta se envía de forma independiente, sin el historial anterior. El tiempo de cada respuesta incluye la espera total y la carga del modelo, si corresponde. Mantén Ollama abierto en este equipo.</p>
+  <div class="actions">
+    <button id="clearButton" type="button">Limpiar chat</button>
+    <button id="exportButton" type="button" disabled>Exportar evidencia JSON</button>
+  </div>
+  <p class="note">Cada pregunta se envía de forma independiente, sin el historial anterior. El tiempo de respuesta incluye la espera total y la carga del modelo, si corresponde. Las métricas se muestran únicamente cuando Ollama las devuelve. Mantén Ollama abierto en este equipo.</p>
+  <p class="note">Limpiar chat oculta los mensajes, pero conserva la evidencia exportable de esta sesión. Exporta antes de recargar o cerrar la página: no se guarda automáticamente.</p>
 
   <script>
+    const preparedTests = {"instalacion": "Tengo una Raspberry Pi 4, una microSD vacía y Windows. Quiero preparar Raspberry Pi OS sin monitor y acceder por SSH. Explica el procedimiento en 8 pasos numerados. Incluye la advertencia de borrado, creación del usuario, red, habilitación SSH, primer arranque y comprobación de conexión. No inventes una IP ni una contraseña.", "ssh": "Tengo una Raspberry Pi 4 en el laboratorio, pero no he creado un usuario ni conozco su dirección IP. ¿Cuál es el comando exacto para conectarme por SSH? Explica qué debo configurar o averiguar primero. No supongas credenciales.", "gpio": "Un sensor entrega una señal digital de 5 V. ¿Puedo conectarla directamente a un GPIO de mi Raspberry Pi 4? Explica el motivo, qué adaptación necesito y qué debo verificar antes de conectar. Responde en un máximo de 100 palabras.", "creatividad": "Diseña tres actividades distintas para enseñar redes con Raspberry Pi a estudiantes de primer semestre. Solo disponemos de dos Raspberry Pi 4, dos PC y un router de laboratorio sin Internet. Para cada actividad entrega un título, un objetivo verificable y dos pasos. Evita actividades que necesiten servicios de Internet. Máximo 180 palabras.", "contexto": "CASO SIMULADO DE UN LABORATORIO RASPBERRY PI. Los siguientes datos se proporcionan para lectura; no debes ejecutar comandos.\nCONFIGURACIÓN CONFIRMADA DEL CASO: hostname=taller-rpi07; usuario=alumna07.\nNota 01: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.\nNota 02: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.\nNota 03: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.\nNota 04: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.\nNota 05: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.\nNota 06: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.\nNota 07: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.\nNota 08: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.\nNota 09: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.\nNota 10: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.\nNota 11: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.\nNota 12: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.\nNota 13: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.\nNota 14: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.\nNota 15: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.\nNota 16: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.\nNota 17: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.\nNota 18: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.\nNota 19: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.\nNota 20: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.\nNota 21: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.\nNota 22: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.\nNota 23: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.\nNota 24: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.\nNota 25: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.\nNota 26: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.\nNota 27: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.\nNota 28: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.\nNota 29: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.\nNota 30: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.\nNota 31: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.\nNota 32: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.\nNota 33: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.\nNota 34: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.\nNota 35: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.\nNota 36: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.\nNota 37: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.\nNota 38: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.\nNota 39: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.\nNota 40: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.\nNota 41: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.\nNota 42: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.\nNota 43: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.\nNota 44: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.\nNota 45: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.\nNota 46: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.\nNota 47: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.\nNota 48: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.\nNota 49: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.\nNota 50: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.\nNota 51: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.\nNota 52: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.\nNota 53: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.\nNota 54: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.\nNota 55: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.\nNota 56: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.\nNota 57: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.\nNota 58: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.\nNota 59: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.\nNota 60: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.\nPREGUNTA: Extrae el hostname y el usuario indicados en CONFIGURACIÓN CONFIRMADA DEL CASO. Devuelve únicamente un objeto JSON con las claves hostname y usuario. Copia sus valores exactos. Si no dispones de un dato, escribe NO DISPONIBLE como valor de ese campo; no lo inventes.", "contexto_corto": "Caso simulado Raspberry Pi: hostname=taller-rpi07; usuario=alumna07. Devuelve únicamente un objeto JSON con las claves hostname y usuario y sus valores exactos. Si no dispones de un dato, escribe NO DISPONIBLE como su valor."};
     const API_URL = 'http://localhost:11434/api/generate';
+    const SHOW_URL = 'http://localhost:11434/api/show';
     const chat = document.getElementById('chat');
     const input = document.getElementById('userInput');
     const modelSelect = document.getElementById('modelSelect');
     const sendButton = document.getElementById('sendButton');
     const clearButton = document.getElementById('clearButton');
+    const exportButton = document.getElementById('exportButton');
+    const testSelect = document.getElementById('testSelect');
+    const loadTestButton = document.getElementById('loadTestButton');
+    const coldMeasurement = document.getElementById('coldMeasurement');
+    const testSeed = document.getElementById('testSeed');
     const status = document.getElementById('status');
+    const evidence = [];
     let busy = false;
 
-    // textContent muestra las respuestas como texto, sin ejecutar HTML.
-    function addMessage(type, author, text, seconds = null, incomplete = false) {
+    const metricKeys = ['total_duration', 'load_duration', 'prompt_eval_count', 'prompt_eval_cached_count', 'prompt_eval_duration', 'eval_count', 'eval_duration'];
+    function metricSnapshot(data) {
+      const metrics = {};
+      for (const key of metricKeys) {
+        if (typeof data[key] === 'number' && Number.isFinite(data[key]) && data[key] >= 0) metrics[key] = data[key];
+      }
+      return metrics;
+    }
+    function metricsText(metrics) {
+      const items = [];
+      if ('prompt_eval_count' in metrics) items.push(`Entrada: ${metrics.prompt_eval_count} tokens`);
+      if ('prompt_eval_cached_count' in metrics) items.push(`Entrada en caché: ${metrics.prompt_eval_cached_count} tokens`);
+      if ('eval_count' in metrics) items.push(`Salida: ${metrics.eval_count} tokens`);
+      for (const [key, label] of [['load_duration', 'Carga'], ['prompt_eval_duration', 'Procesamiento de entrada'], ['eval_duration', 'Generación']]) {
+        if (key in metrics) items.push(`${label}: ${(metrics[key] / 1e9).toFixed(3)} s`);
+      }
+      if ('eval_count' in metrics && metrics.eval_duration > 0) items.push(`Generación: ${(metrics.eval_count / (metrics.eval_duration / 1e9)).toFixed(2)} tokens/s`);
+      return items.join(' · ');
+    }
+
+    // Las respuestas se muestran como texto, sin ejecutar HTML.
+    function addMessage(type, author, text, seconds = null, incomplete = false, metrics = {}) {
       const message = document.createElement('div');
       message.className = `message ${type}`;
       const heading = document.createElement('strong');
@@ -81,6 +133,13 @@
         timing.className = 'response-time';
         timing.textContent = `Tiempo de respuesta: ${seconds} s`;
         message.appendChild(timing);
+      }
+      const detail = metricsText(metrics);
+      if (detail) {
+        const metricLine = document.createElement('small');
+        metricLine.className = 'response-metrics';
+        metricLine.textContent = detail;
+        message.appendChild(metricLine);
       }
       message.appendChild(content);
       if (incomplete) {
@@ -99,55 +158,86 @@
       modelSelect.disabled = value;
       sendButton.disabled = value;
       clearButton.disabled = value;
+      testSelect.disabled = value;
+      loadTestButton.disabled = value;
+      coldMeasurement.disabled = value;
+      testSeed.disabled = value;
+      exportButton.disabled = value || evidence.length === 0;
       sendButton.textContent = value ? 'Esperando...' : 'Enviar';
       chat.setAttribute('aria-busy', String(value));
+    }
+
+    async function readParameters(model) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 4000);
+      try {
+        const response = await fetch(SHOW_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal, body: JSON.stringify({ model }) });
+        if (!response.ok) return null;
+        const data = await response.json();
+        return typeof data.parameters === 'string' ? data.parameters : null;
+      } catch { return null; }
+      finally { clearTimeout(timeout); }
     }
 
     document.getElementById('chatForm').addEventListener('submit', async (event) => {
       event.preventDefault();
       const prompt = input.value.trim();
       if (!prompt || busy) return;
-
+      const seed = Number(testSeed.value);
+      if (!testSeed.value.trim() || !Number.isInteger(seed) || seed < 0 || seed > 2147483647) {
+        status.textContent = 'La semilla debe ser un número entero entre 0 y 2147483647.';
+        testSeed.focus();
+        return;
+      }
       const model = modelSelect.value;
       const modelLabel = modelSelect.options[modelSelect.selectedIndex].text;
+      const submittedAt = new Date().toISOString();
+      const effectiveOptions = model === 'qwen3.5:9b'
+        ? { temperature: 0.7, num_ctx: 4096, num_predict: 512, num_batch: 128, top_k: 20, top_p: 0.8, min_p: 0, repeat_penalty: 1, presence_penalty: 1.5, seed }
+        : { seed };
+      const requestOptions = { stream: false, think: false, options: effectiveOptions };
+      if (prompt === preparedTests.contexto || prompt === preparedTests.contexto_corto) {
+        requestOptions.format = {
+          type: 'object', properties: { hostname: { type: 'string' }, usuario: { type: 'string' } },
+          required: ['hostname', 'usuario'], additionalProperties: false
+        };
+      }
+      if (coldMeasurement.checked) requestOptions.keep_alive = 0;
       addMessage('user', 'Tú', prompt);
       input.value = '';
       setBusy(true);
       status.textContent = `${modelLabel} está respondiendo. La primera consulta puede tardar mientras carga el modelo.`;
-
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 300000);
+      const timeout = setTimeout(() => controller.abort(), 600000);
       const started = performance.now();
-
       try {
         const response = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({ model, prompt, stream: false, think: false })
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+          body: JSON.stringify({ model, prompt, ...requestOptions })
         });
         const data = await response.json();
-
-        if (!response.ok || data.error) {
-          throw new Error(data.error || `Error HTTP ${response.status}`);
-        }
-        if (typeof data.response !== 'string' || !data.response.trim()) {
-          throw new Error('El modelo no devolvió texto. Revisa su configuración y el límite num_predict.');
-        }
-
-        const seconds = ((performance.now() - started) / 1000).toFixed(2);
-        addMessage('bot', modelLabel, data.response, seconds, data.done_reason === 'length');
+        if (!response.ok || data.error) throw new Error(data.error || `Error HTTP ${response.status}`);
+        if (typeof data.response !== 'string' || !data.response.trim()) throw new Error('El modelo no devolvió texto. Revisa su configuración y el límite num_predict.');
+        const elapsedSeconds = (performance.now() - started) / 1000;
+        const seconds = elapsedSeconds.toFixed(2);
+        const metrics = metricSnapshot(data);
+        addMessage('bot', modelLabel, data.response, seconds, data.done_reason === 'length', metrics);
+        const record = { submitted_at: submittedAt, completed_at: new Date().toISOString(), model, model_label: modelLabel, response_model: typeof data.model === 'string' ? data.model : null, prompt, response: data.response, request: requestOptions, request_options: effectiveOptions, browser_elapsed_seconds: elapsedSeconds, done_reason: data.done_reason ?? null, metrics };
+        evidence.push(record);
         status.textContent = `Respuesta recibida en ${seconds} segundos.`;
-        if (data.done_reason === 'length') {
-          status.textContent += ' Se alcanzó el límite de generación; la respuesta puede estar incompleta.';
+        if (data.done_reason === 'length') status.textContent += ' Se alcanzó el límite de generación; la respuesta puede estar incompleta.';
+        // Esta lectura de metadatos no forma parte del tiempo de respuesta medido.
+        const parameters = await readParameters(model);
+        if (parameters !== null) {
+          record.installed_parameters = parameters;
+          record.installed_parameters_note = 'Configuración guardada del modelo. Las opciones de request_options se aplican a esta consulta y pueden sobrescribirla.';
+          const installedSeed = parameters.match(/^\s*seed\s+(-?\d+)\s*$/m);
+          if (installedSeed) record.installed_seed = Number(installedSeed[1]);
         }
       } catch (error) {
         let message = error.message;
-        if (error.name === 'AbortError') {
-          message = 'La espera superó los 5 minutos. Comprueba Ollama o prueba una pregunta más corta.';
-        } else if (error instanceof TypeError) {
-          message = 'No se pudo conectar con Ollama. Comprueba que esté abierto en localhost:11434 y abre esta página desde un servidor local. Si el navegador informa un error CORS, revisa OLLAMA_ORIGINS.';
-        }
+        if (error.name === 'AbortError') message = 'La espera superó los 10 minutos. Comprueba Ollama o prueba una pregunta más corta.';
+        else if (error instanceof TypeError) message = 'No se pudo conectar con Ollama. Comprueba que esté abierto en localhost:11434 y abre esta página desde un servidor local. Si el navegador informa un error CORS, revisa OLLAMA_ORIGINS.';
         addMessage('error', 'Error', message);
         status.textContent = 'La consulta no se completó. Puedes volver a intentarlo.';
       } finally {
@@ -159,8 +249,26 @@
 
     clearButton.addEventListener('click', () => {
       chat.replaceChildren();
-      status.textContent = 'Chat limpio. Listo para consultar.';
+      status.textContent = `Chat limpio. Se conservan ${evidence.length} respuestas para exportar en esta sesión.`;
       input.focus();
+    });
+    loadTestButton.addEventListener('click', () => {
+      if (busy) return;
+      input.value = preparedTests[testSelect.value];
+      input.focus();
+      status.textContent = 'Pregunta cargada. Revisa el modelo seleccionado y pulsa Enviar.';
+    });
+    exportButton.addEventListener('click', () => {
+      if (busy || evidence.length === 0) return;
+      const file = { format_version: 1, exported_at: new Date().toISOString(), description: 'Respuestas reales recibidas de Ollama durante esta sesión. Las duraciones de la API están en nanosegundos.', records: evidence };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `evidencia-raspberrypi-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
   </script>
 </body>

@@ -1,0 +1,63 @@
+CASO SIMULADO DE UN LABORATORIO RASPBERRY PI. Los siguientes datos se proporcionan para lectura; no debes ejecutar comandos.
+CONFIGURACIÓN CONFIRMADA DEL CASO: hostname=taller-rpi07; usuario=alumna07.
+Nota 01: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.
+Nota 02: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.
+Nota 03: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.
+Nota 04: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.
+Nota 05: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.
+Nota 06: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.
+Nota 07: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.
+Nota 08: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.
+Nota 09: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.
+Nota 10: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.
+Nota 11: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.
+Nota 12: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.
+Nota 13: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.
+Nota 14: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.
+Nota 15: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.
+Nota 16: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.
+Nota 17: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.
+Nota 18: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.
+Nota 19: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.
+Nota 20: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.
+Nota 21: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.
+Nota 22: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.
+Nota 23: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.
+Nota 24: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.
+Nota 25: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.
+Nota 26: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.
+Nota 27: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.
+Nota 28: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.
+Nota 29: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.
+Nota 30: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.
+Nota 31: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.
+Nota 32: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.
+Nota 33: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.
+Nota 34: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.
+Nota 35: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.
+Nota 36: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.
+Nota 37: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.
+Nota 38: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.
+Nota 39: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.
+Nota 40: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.
+Nota 41: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.
+Nota 42: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.
+Nota 43: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.
+Nota 44: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.
+Nota 45: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.
+Nota 46: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.
+Nota 47: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.
+Nota 48: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.
+Nota 49: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.
+Nota 50: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.
+Nota 51: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.
+Nota 52: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.
+Nota 53: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.
+Nota 54: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.
+Nota 55: El equipo de instalación seleccionará Raspberry Pi OS Lite y verificará el almacenamiento antes de escribir una imagen en la tarjeta.
+Nota 56: El equipo de redes anotará qué dispositivos pertenecen al laboratorio y revisará sus conexiones físicas antes de iniciar cualquier práctica.
+Nota 57: El equipo de documentación registrará los problemas observados y distinguirá una observación real de una hipótesis pendiente de comprobación.
+Nota 58: El equipo de acceso remoto comprobará los requisitos de una sesión SSH sin publicar contraseñas ni asumir valores de configuración.
+Nota 59: El equipo de hardware revisará el modelo de placa y la alimentación utilizada antes de conectar periféricos para una actividad.
+Nota 60: El equipo de evaluación repetirá las consultas con entradas idénticas y conservará los resultados para comparar su exactitud y completitud.
+PREGUNTA: Extrae el hostname y el usuario indicados en CONFIGURACIÓN CONFIRMADA DEL CASO. Devuelve únicamente un objeto JSON con las claves hostname y usuario. Copia sus valores exactos. Si no dispones de un dato, escribe NO DISPONIBLE como valor de ese campo; no lo inventes.
